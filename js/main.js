@@ -14,6 +14,7 @@ import { slideTo, toggleSound, toPercent, VOLUME_STEP } from './volume.js';
 import { drawPostcard, postcardCaption, postcardFileName, postcardRoute, postcardLayout, createMomentPicker } from './postcard.js';
 import { newYearState, newYearWindow, upcomingStop, showTimeNearMidnight, mayStartShow, isMidnightShow, midnightLabel, newYearTitle, formatLongCountdown } from './newyear.js';
 import { VOICE_DELAY, voiceFile, initialVoice, loadVoice, saveVoice, shouldLoadVoice } from './voice.js';
+import { createTeleport, shouldTeleport, teleportClip, menuClips, teleportWait } from './teleport.js';
 import { nextStop, stopLabel, sailCaption, initialVoyage, loadVoyage, saveVoyage, shouldPrepare, shouldSail, lifeRemaining, sailAt, sailLength } from './voyage.js';
 import { HOLD_MS, RING_DELAY_MS, MAX_PRESSES, LIMITS, startPress, pressMove, pressTick, pressUp, createTrail, cometFor, tapShell, bigShell, createBucket, paceFor, hasRoom, createRandom } from './touch.js';
 import { createSchedule, isDue, restart, remainingMs, progress, formatCountdown } from './schedule.js';
@@ -27,6 +28,8 @@ const canvas = $('stage');
 const ui = $('ui');
 const engine = new Engine(canvas, { reducedMotion });
 const sound = new Sound();
+// The playful change of city for a pick by hand outside voyage mode (js/teleport.js).
+const teleport = createTeleport({ el: $('teleport'), text: $('teleportTo'), sound, calm: reducedMotion });
 
 function stored(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -459,9 +462,23 @@ function setScene(id) {
   sound.setScene(scene.sound);
   life = makeLife();
   renderScene();
-  if (started) launch();    // a new harbour says hello with a show
+  const teleporting = shouldTeleport({ voyage, started });
+  if (teleporting) showAfterTeleport();
+  else if (started) launch();    // a new harbour says hello with a show
   updateClock();
   preloadVoice();           // voyage mode goes on from here: get the next stop's clip
+  // Only the city menu calls this, so it is always a pick by hand.
+  if (teleporting) teleport.play(scene.name, teleportClip({ voice }, scene.id));
+}
+
+// After a teleport the new city's show waits for the glow and a pause. It is
+// put on the countdown, so the clock shows the real start and only one show
+// can begin; a new pick replaces it. A midnight that is due or near keeps its rules.
+function showAfterTeleport() {
+  const n = nextMidnight();
+  if ((n && Date.now() >= n.at) || heldForMidnight()) { launch(); return; }
+  schedule = { intervalMs: intervalMs(), nextAt: Date.now() + teleportWait(reducedMotion) };
+  alignWithMidnight();
 }
 
 // The quiet "support" link at the foot of the place menu: the only place its
@@ -505,6 +522,7 @@ function buildMenu() {
 }
 
 function openMenu() {
+  for (const file of menuClips(sceneIds(), { voyage, voice, started })) sound.loadVoice(file);   // no wait for the teleport voice
   $('sceneMenu').hidden = false;
   $('sceneBtn').setAttribute('aria-expanded', 'true');
 }

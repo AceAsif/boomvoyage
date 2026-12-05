@@ -225,6 +225,23 @@ To hear it without waiting two minutes: open the first link, tap to start,
 and wait for the show to end (about 50 seconds) and then about one more
 minute. The voice only plays on a real sail, not with a debug key.
 
+**Teleport (a city picked by hand, voyage mode off):**
+https://aceasif.github.io/boomvoyage/?voyage=0
+https://aceasif.github.io/boomvoyage/?voyage=0&voice=0
+
+What you should see and hear: tap to start, open the city menu and pick
+another city. For about two seconds a teal and purple glow covers the sky
+with a small flying saucer and a funny line, for example "Beaming up to
+Paris". You hear a whoosh and then "Next stop, Paris" (with `voice=0`, only
+the whoosh). The glow ends, then the countdown shows about 0:03 and the
+new city's show starts about 2.5 seconds later, when it reaches zero (the
+voice has finished by then). The clock never sits at 0:00 without a show.
+Pick two cities quickly, or pick again during the pause: only the second
+city is shown and only one show starts, nothing stacks. Mute (M) silences the whoosh too. Nothing like this happens on page
+load, on a `?scene=` link, or with voyage mode on (then a pick just changes
+the city). With "reduce motion" switched on in the system settings, it is a
+plain fade with the line only, no saucer.
+
 **Ambient (TV) mode:**
 https://aceasif.github.io/boomvoyage/?ambient=1
 https://aceasif.github.io/boomvoyage/?ambient=1&debug=1

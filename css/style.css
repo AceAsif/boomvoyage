@@ -400,6 +400,44 @@ body.voyage-on #voiceBtn { display: inline-grid; }
 }
 .sail-line { display: block; width: min(60vw, 280px); height: 1px; margin-top: 6px; background: var(--line); }
 .sail-line b { display: block; height: 1px; width: 0; background: var(--ember); box-shadow: 0 0 10px var(--ember); }
+/* ---------- Teleport: a city picked by hand, voyage mode off ---------- */
+
+/* Teal and purple, never the gold of voyage mode. js/teleport.js fades its
+   opacity; with reduce motion it is a plain fade and the saucer is hidden. */
+.teleport {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 24px;
+  text-align: center;
+  background: radial-gradient(70% 60% at 50% 44%, rgba(45, 230, 215, 0.3) 0%, rgba(120, 70, 230, 0.28) 45%, rgba(4, 5, 15, 0.92) 100%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.teleport.is-on { visibility: visible; opacity: 1; }
+.teleport span {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(28px, 5.5vw, 58px);
+  line-height: 1.05;
+  color: #c9fff8;
+  text-shadow: 0 0 18px rgba(60, 240, 225, 0.7), 0 0 42px rgba(150, 90, 255, 0.6);
+}
+.teleport-ufo { overflow: visible; animation: ufo-hover 0.9s ease-in-out infinite alternate; }
+.teleport-ufo .saucer { fill: #7b5cff; }
+.teleport-ufo .dome { fill: #9ff6ee; opacity: 0.85; }
+.teleport-ufo circle { fill: #e6fffb; }
+.teleport-ufo .beam { fill: rgba(70, 240, 225, 0.35); transform-origin: 60px 40px; animation: ufo-beam 0.45s ease-in-out infinite alternate; }
+.teleport.is-calm .teleport-ufo { display: none; }
+@keyframes ufo-hover { from { transform: translateY(-6px) rotate(-4deg); } to { transform: translateY(6px) rotate(4deg); } }
+@keyframes ufo-beam { from { opacity: 0.35; transform: scaleX(0.8); } to { opacity: 1; transform: scaleX(1.05); } }
+
 .ui { z-index: 2; }
 .float { z-index: 3; }
 .start { z-index: 4; }

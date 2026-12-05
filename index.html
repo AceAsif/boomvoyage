@@ -115,6 +115,17 @@
     <i class="sail-line" aria-hidden="true"><b id="sailLine"></b></i>
   </div>
 
+  <!-- A city picked by hand (voyage mode off): a short teleport glow. -->
+  <div id="teleport" class="teleport" role="status" aria-live="polite">
+    <svg class="teleport-ufo" viewBox="0 0 120 110" width="96" height="88" aria-hidden="true">
+      <polygon class="beam" points="48,40 72,40 104,108 16,108"/>
+      <ellipse class="dome" cx="60" cy="26" rx="16" ry="13"/>
+      <ellipse class="saucer" cx="60" cy="36" rx="40" ry="10"/>
+      <circle cx="38" cy="37" r="2.4"/><circle cx="60" cy="40" r="2.4"/><circle cx="82" cy="37" r="2.4"/>
+    </svg>
+    <span id="teleportTo"></span>
+  </div>
+
   <!-- Quiet messages that float above the controls. -->
   <div id="float" class="float">
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

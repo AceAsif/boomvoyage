@@ -97,6 +97,11 @@ first, and your choice is remembered.
   when voyage mode is on, and a missing clip just means silence.
   Station voice made with ElevenLabs.
 
+Support: a small "Support BoomVoyage" link at the foot of the city menu
+opens https://ko-fi.com/boomvoyage in a new tab. Its address and words are
+`SUPPORT_URL` and `SUPPORT_LABEL` in `js/main.js`; set `SUPPORT_URL` to `''`
+to remove it.
+
 ### New Year's Eve
 
 From 00:00 on 30 December (by your own calendar and time zone) the big

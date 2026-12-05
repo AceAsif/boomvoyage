@@ -340,6 +340,13 @@ muted, or two quiet sounds are already playing).
 
 Tick each one when it looks and sounds right.
 
+- [ ] **Support link.** Tap the city name to open the menu. Under "Station
+      voice made with ElevenLabs" there is a small "Support BoomVoyage"
+      line. Tap it: https://ko-fi.com/boomvoyage opens in a new tab and the
+      show keeps playing in the first tab. On a phone held sideways, scroll
+      the menu to reach it: the menu ends above the bottom buttons. With a
+      keyboard: Tab to the link and press Enter: it opens the page and does
+      not start a show.
 - [ ] **Quiet sounds.** Open the Debug link, tap to start, press 1, 2, 3, 4,
       5 and 6 one after another. Each is soft, has no click at the start or
       end, and they sound different from each other.

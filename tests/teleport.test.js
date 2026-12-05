@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  TELEPORT_LINES, TELEPORT_MS, TELEPORT_CALM_MS, TELEPORT_VOICE_DELAY,
+  TELEPORT_LINES, TELEPORT_MS, TELEPORT_CALM_MS, TELEPORT_VOICE_DELAY, TELEPORT_PAUSE_MS, teleportWait,
   teleportCaption, shouldTeleport, teleportClip, menuClips, whoosh, createTeleport,
 } from '../js/teleport.js';
 import { initialVoice } from '../js/voice.js';
@@ -137,4 +137,30 @@ test('the whoosh is silent when muted or at zero volume, and goes through the sh
   const src = read('js/teleport.js');
   assert.ok(src.includes('level.connect(sound.voice('), 'through sound.voice(): dry/reverb into the master gain and limiter');
   assert.ok(!/new (Audio|AudioContext)|\.mp3'|fetch\(/.test(src.replace(/audio\/next-stop/g, '')), 'no new audio file or context');
+});
+
+// ---------- the pause before the show ----------
+
+test('the show waits for the glow and then a 2.5 s pause, with or without reduce motion', () => {
+  assert.equal(TELEPORT_PAUSE_MS, 2500);
+  assert.equal(teleportWait(false), TELEPORT_MS + 2500);
+  assert.equal(teleportWait(true), TELEPORT_CALM_MS + 2500);
+});
+
+test('the "Next stop" voice has finished before the show starts', () => {
+  const longestClip = 1.6;   // the Kokoro clips are 1.33 to 1.48 s
+  for (const calm of [false, true]) assert.ok((TELEPORT_VOICE_DELAY + longestClip) * 1000 < teleportWait(calm), `calm=${calm}`);
+});
+
+test('after a teleport the show is put on the countdown, not started at once', () => {
+  const main = read('js/main.js');
+  const setScene = main.slice(main.indexOf('function setScene('), main.indexOf('function showAfterTeleport('));
+  assert.match(setScene, /if \(teleporting\) showAfterTeleport\(\);\s*else if \(started\) launch\(\);/, 'no launch() with a teleport');
+  const wait = main.slice(main.indexOf('function showAfterTeleport('), main.indexOf('const SUPPORT_URL'));
+  // The countdown itself holds the start: one schedule, the normal 2-minute interval kept for after the show.
+  assert.ok(wait.includes('schedule = { intervalMs: intervalMs(), nextAt: Date.now() + teleportWait(reducedMotion) };'));
+  assert.ok(!/setTimeout|startShow\(/.test(wait), 'no timer of its own, so two shows cannot start');
+  assert.ok(/heldForMidnight\(\)/.test(wait), 'a near midnight keeps its own rules');
+  // A new pick starts from schedule = null, so the old wait is gone.
+  assert.ok(setScene.indexOf('schedule = null;') < setScene.indexOf('showAfterTeleport()'));
 });

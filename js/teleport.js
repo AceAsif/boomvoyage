@@ -3,8 +3,8 @@
 // purple glow with a small flying saucer, a funny caption, a synthesised
 // "whoosh" and then the same "Next stop, <city>" clip as voyage mode.
 //
-// It only covers the picture: the city itself changes at once (in
-// main.js), so the show and the countdown are never moved or delayed.
+// The city itself changes at once (in main.js); its first show is set on
+// the countdown for after the glow and a short pause (teleportWait).
 // Voyage mode, first load, share links and ?voyage=1 never get here.
 import { voiceFile } from './voice.js';
 
@@ -19,6 +19,10 @@ export const TELEPORT_LINES = [
 export const TELEPORT_MS = 1800;        // the whole overlay
 export const TELEPORT_CALM_MS = 1200;   // reduce motion: a plain short fade
 export const TELEPORT_VOICE_DELAY = 0.75; // seconds: the voice comes as the whoosh dies away
+export const TELEPORT_PAUSE_MS = 2500;  // the quiet pause after the glow, before the new city's show
+
+// Milliseconds from a pick by hand to the new city's show: the glow, then the pause.
+export const teleportWait = (calm) => (calm ? TELEPORT_CALM_MS : TELEPORT_MS) + TELEPORT_PAUSE_MS;
 
 export function teleportCaption(name, random = Math.random) {
   const i = Math.min(TELEPORT_LINES.length - 1, Math.floor(random() * TELEPORT_LINES.length));

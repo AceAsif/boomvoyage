@@ -1,25 +1,26 @@
-# Progress - Kokoro station voice
-Branch: feature/kokoro-voice (made from main at 3bbe033)
+# Progress - Teleport transition
+Branch: feature/teleport-transition (made from main at 9fd59fe)
 Last updated: 2026-12-05
 
-Task: replace the ElevenLabs station voice clips with Kokoro clips (Apache 2.0, free for commercial use), then remove the credit "Station voice made with ElevenLabs" and keep one plain Kokoro line in README.md and SUMMARY.md.
-(The notes of earlier tasks are in git history: see PROGRESS.md at commit 3bbe033.)
+Task: a short, playful change of city (teal/purple glow, small UFO, funny caption, synthesised whoosh, then the "Next stop, <city>" clip) when a city is picked by hand from the city menu while voyage mode is off. Voyage mode does not change.
+(Notes of earlier tasks are in git history: see PROGRESS.md at commit 9fd59fe.)
 
 ## Done
-- Step 0: checked main. No `tools/make-voice.py`, no Kokoro commit, no `feature/kokoro-voice` branch, no samples. Made eight samples in `..\boomvoyage-voice-samples\samples` (Kokoro 0.9.4 in its own Python setup there); the owner chose `af_heart` (American female).
-- Step 1: `tools/make-voice.py` (new): makes the seven clips with Kokoro (default voice `af_heart`), cuts Kokoro's own silence, adds 0.05 s before and 0.15 s after, sets the loudest point to 0.45 (as the old clips) and writes mono MP3 at 64 kbps with ffmpeg, under the same file names. How to install and run it is at the top of the file. The seven clips in `audio/` were replaced: 1.33 to 1.48 s each, 84,212 bytes together (before: 335,476). 401 tests pass.
-
-- Step 2: the ElevenLabs credit is gone. `js/voice.js`: `VOICE_CREDIT` and its note removed (now says the clips are made with Kokoro by `tools/make-voice.py`). `js/main.js`: the credit line in the city menu removed; the Support line keeps its quiet style under its own class `support` (`css/style.css`, the rule that joined two lines removed). README.md: the credit sentence became "The voice is made with Kokoro (Apache 2.0) by `tools/make-voice.py`.", the clip size is now about 85 KB, one line for `tools/make-voice.py` in the file list. SUMMARY.md: the station voice line says Kokoro (Apache 2.0); future idea 1 (the licence) became "Music that follows the show."; test count 401; 368 words. "Website links for testing.md": the credit sentence and the "Under 'Station voice made with ElevenLabs'" wording removed. `tests/voice.test.js`: the credit test is replaced by one that checks no file names ElevenLabs, README and SUMMARY each say "Kokoro (Apache 2.0)" once, and `tools/make-voice.py` makes a clip for every place. Browser: the menu ends with the Support line; the seven clips decode (1.33 to 1.48 s, loudest point 0.42 to 0.44, speech from 0.07 s) and one played through the site's voice code; no console errors. 401 tests pass.
+- Step 1: `js/teleport.js` (new): caption list (one place), `shouldTeleport`, `teleportClip`, `menuClips`, the Web Audio `whoosh` (through `sound.voice()`, so master volume, mute and limiter) and `createTeleport` (overlay, repeat pick restarts, reduce motion = plain 1.2 s fade with no UFO). `js/main.js`: the overlay plays at the end of `setScene` (the city has already changed, so shows and countdown are not moved); `openMenu` loads the seven clips. `index.html`: the overlay with a small SVG saucer. `css/style.css`: teal/purple styles. `tests/teleport.test.js` (new, 9 tests). 410 tests pass.
 
 ## In progress
 - nothing
 
 ## Next step
-- Push and open the pull request (no trailers). The owner listens to the new voice with `?voyage=1`. Do not merge from here.
+- Step 2: check in the browser (desktop and phone size, reduce motion), then README.md, SUMMARY.md (under 400 words) and "Website links for testing.md".
+- Step 3: push and open the pull request (no trailers). Do not merge.
 
 ## Decisions
-- The script needs Kokoro and PyTorch (about 1 GB). They are not in the repo; the script says how to install them. The site itself still has no build step.
-- 64 kbps mono is plenty for a short voice and makes the clips four times smaller.
+- The city changes at once under the overlay (as before); the overlay only covers it for 1.8 s. So no show or countdown is delayed.
+- Only the city menu calls `setScene`, so every `setScene` is a pick by hand; no extra flag.
+- "Not on share links" means not when the page opens from one. A later pick by hand on that page does teleport.
+- Opacity is faded with Web Animations, because the page's reduce-motion CSS rule turns CSS animations off.
+- The menu loads all seven clips (about 85 KB together), because we do not know which city will be picked.
 
 ## Problems / questions for the user
-- The new clips were checked by numbers, not by ear. Please listen with `?voyage=1`.
+- The whoosh was checked in code, not by ear.

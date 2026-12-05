@@ -13,11 +13,13 @@ Task: a short, playful change of city (teal/purple glow, small UFO, funny captio
 - Step 3: pull request #16 opened (no trailers).
 - Step 4 (owner's change): the show now starts 2.5 s after the glow ends. `TELEPORT_PAUSE_MS = 2500` and `teleportWait(calm)` in `js/teleport.js`. `js/main.js`: `showAfterTeleport()` puts the show on the countdown (`schedule.nextAt` = now + glow + pause, the 2-minute interval kept), so the clock shows the real start and `checkSchedule` starts exactly one show. A new pick sets `schedule = null` first, so the old wait is gone. A due or near midnight still uses `launch()`. Same pause with reduce motion (1.2 s fade + 2.5 s). 3 new tests; 413 pass.
 
+- Step 5: browser check: the glow ends at 1.8 s, the countdown goes on to zero and the Paris show starts at 4.3 s, then the clock reads 2:00. A second pick 3 s after the first: only London's show starts (one show), the clock goes 0:01 then 2:00. No console errors. Docs: README.md, "Website links for testing.md" (hand test), SUMMARY.md. 413 tests pass.
+
 ## In progress
 - nothing
 
 ## Next step
-- Step 5: browser check of the pause, docs ("Website links for testing.md" hand test, README, SUMMARY under 400 words), push to update #16. Do not merge.
+- Nothing left. The owner listens to the whoosh, checks the pause on a phone and checks reduce motion on a real device. Do not merge from here.
 
 ## Decisions
 - The city changes at once under the overlay. Since step 4 its first show waits on the countdown for the glow and a 2.5 s pause (owner's request); later shows keep the 2-minute timing.

@@ -13,7 +13,7 @@ One page. Details are in `README.md` and `Website links for testing.md`.
 - **Postcards:** save a picture of the sky; 4:5 on phones.
 - **Hold-and-drag:** tap for a shell, hold for a big one, drag for comets.
 - **Station voice:** "Next stop, Tokyo" in voyage mode, made with Kokoro (Apache 2.0).
-- **Teleport:** picking a city by hand (voyage off) gives a short UFO glow, a whoosh and the voice.
+- **Teleport:** picking a city by hand (voyage off): UFO glow, whoosh, voice; the show follows 2.5 s later.
 - **Share links:** a link replays the same show.
 - **Install as app:** on a phone's home screen.
 
@@ -36,7 +36,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step.
 
 ## 3. Tests
 
-- **Automated:** 410 tests pass (`node --test`). They cover every feature above.
+- **Automated:** 413 tests pass (`node --test`). They cover every feature above.
 - **By hand, still to do:**
   - Frame rate in Chrome and Firefox (`?debug=1`).
   - Every city on a phone, upright and sideways.

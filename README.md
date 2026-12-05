@@ -102,9 +102,11 @@ Teleport: with voyage mode off, picking a city by hand from the city menu
 shows a short teal and purple glow (about 1.8 seconds) with a small flying
 saucer and a funny caption ("Beaming up to Paris"), plays a synthesised
 whoosh and then the same "Next stop, <city>" clip (same Station voice
-switch and `?voice=0`). The city and its show change at once underneath,
-so the countdown is never delayed. A second pick skips straight to the new
-city. With reduce motion it is a plain fade with the caption only. It never
+switch and `?voice=0`). The city changes at once underneath; its show
+starts 2.5 seconds after the glow ends (`TELEPORT_PAUSE_MS`), and the
+countdown shows that real start. A second pick skips straight to the new
+city and its own wait. With reduce motion it is a plain fade with the
+caption only, and the same pause. It never
 runs on page load, from a share link or in voyage mode. The captions and
 the code are in `js/teleport.js`.
 
@@ -310,7 +312,7 @@ There are 333 tests in `tests/`:
 - `sydney.test.js` — where the bridge waterfall hangs on wide and on portrait screens.
 - `newyork.test.js`, `tokyo.test.js`, `hongkong.test.js` — each new city: registered, share link, own themes and act names, its signature effect and its anchors on seven screen sizes, landmarks whole, life layers and sounds, postcard caption.
 - `voice.test.js` — the station voice: each place's clip and that the file is there, the saved on/off choice, `?voice=0`, when a clip may load and start, and that it goes through the master volume and the limiter.
-- `teleport.test.js` — the teleport: every caption names the city, not on load, share links or voyage mode, the reduce-motion fade, a second pick replaces the first, the voice follows the switch and `?voice=0`, the whoosh goes through the shared volume.
+- `teleport.test.js` — the teleport: every caption names the city, not on load, share links or voyage mode, the reduce-motion fade, a second pick replaces the first, the show waits for the glow and a 2.5 s pause on the countdown, the voice follows the switch and `?voice=0`, the whoosh goes through the shared volume.
 - `voyage.test.js` — voyage mode: city order and wrap-around, never during a show, only after the life events have faded, the sail always fits before the next show, the city changes only in the dark, the saved on/off choice, `?voyage=1`.
 - `newyear.test.js` — New Year's Eve mode with a fake clock: time-zone maths (also summer time), each city's real midnight, the order of the midnights, on and off dates, the quiet gap before a midnight, the bigger midnight show, `?clock=` parsing.
 - `scenes.test.js` also checks every place the same way: a `?scene=` link opens it,

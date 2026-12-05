@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  VOICE_CREDIT, VOICE_KEY, VOICE_SCENES, VOICE_DELAY, VOICE_MAX_LATE, VOICE_LEVEL, VOICE_FADE,
+  VOICE_KEY, VOICE_SCENES, VOICE_DELAY, VOICE_MAX_LATE, VOICE_LEVEL, VOICE_FADE,
   voiceFile, initialVoice, loadVoice, saveVoice, voiceStart, shouldLoadVoice,
 } from '../js/voice.js';
 import { parseLink, buildShareLink } from '../js/link.js';
@@ -173,14 +173,14 @@ test('the page has the switch, uses it, and loads a clip only for voyage mode', 
   assert.match(css, /#voiceBtn/);
 });
 
-test('the credit is shown: in the place menu, in the README and in SUMMARY.md, from one text', () => {
-  assert.equal(VOICE_CREDIT, 'Station voice made with ElevenLabs');
-  const main = read('js/main.js'), html = read('index.html');
-  // The page takes the words from the one constant: they are written nowhere else in the code.
-  assert.match(main, /VOICE_CREDIT/);
-  for (const [name, text] of [['js/main.js', main], ['index.html', html], ['css/style.css', read('css/style.css')], ['js/audio.js', read('js/audio.js')]]) {
-    assert.ok(!text.includes('ElevenLabs'), `${name} has its own copy of the credit`);
+test('the voice is Kokoro: no ElevenLabs credit left, one plain Kokoro line in README and SUMMARY', () => {
+  for (const name of ['js/main.js', 'js/voice.js', 'js/audio.js', 'index.html', 'css/style.css', 'README.md', 'SUMMARY.md', 'Website links for testing.md']) {
+    assert.ok(!/ElevenLabs/i.test(read(name)), `${name} still names ElevenLabs`);
   }
-  assert.ok(read('README.md').includes(VOICE_CREDIT), 'the README does not give the credit');
-  if (fs.existsSync(new URL('SUMMARY.md', root))) assert.ok(read('SUMMARY.md').includes(VOICE_CREDIT), 'SUMMARY.md does not give the credit');
+  for (const name of ['README.md', 'SUMMARY.md']) {
+    assert.equal(read(name).split('Kokoro (Apache 2.0)').length - 1, 1, `${name} must say once that the voice is Kokoro (Apache 2.0)`);
+  }
+  // The script that makes the clips writes exactly the files the site plays.
+  const script = read('tools/make-voice.py');
+  for (const id of VOICE_SCENES) assert.match(script, new RegExp(`"${id}": "`), `tools/make-voice.py has no clip for ${id}`);
 });

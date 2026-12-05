@@ -1,26 +1,25 @@
-# Progress - Support link
-Branch: feature/donate-button (made from main at 38135d9)
+# Progress - Kokoro station voice
+Branch: feature/kokoro-voice (made from main at 3bbe033)
 Last updated: 2026-12-05
 
-Task: a small, quiet "Support BoomVoyage" link to https://ko-fi.com/boomvoyage at the foot of the city menu, under the station voice credit.
-(The notes of earlier tasks are in git history: see PROGRESS.md at commit 38135d9.)
+Task: replace the ElevenLabs station voice clips with Kokoro clips (Apache 2.0, free for commercial use), then remove the credit "Station voice made with ElevenLabs" and keep one plain Kokoro line in README.md and SUMMARY.md.
+(The notes of earlier tasks are in git history: see PROGRESS.md at commit 3bbe033.)
 
 ## Done
-- Step 1: the link. `js/main.js`: `SUPPORT_URL` and `SUPPORT_LABEL` just above `buildMenu()`, the only place the address and the words are written; the menu gets one more small line under the credit, a link that opens in a new tab with `rel="noopener noreferrer"`. Set `SUPPORT_URL` to `''` to remove it. Also fixed: Enter on a focused link used to start a show; the key handler now treats links like buttons. `css/style.css`: the line uses the credit's quiet style, one divider above both lines, underlined, gold on hover and keyboard focus. `tests/site.test.js`: 1 new test (one address and one label in the code, new tab, rel, the Enter fix, no outside scripts). 401 tests pass.
-- Step 2: looked at it in the browser pane. Desktop 1280x800 and phone upright 390x844: the line sits under the credit, small and quiet, the menu does not scroll and ends far above the bottom buttons (256 px on the phone). Phone sideways 844x390: the menu was taller than the screen (ended at 478 px), so the link was out of reach and the menu hung over the buttons. Fixed in `css/style.css`: the menu is at most the screen height minus the bottom row minus 120 px and scrolls inside; now it ends at 261 px, 57 px above the buttons, and the link can be reached. Upright and desktop are unchanged. Link checked: text, address, `target=_blank`, `rel=noopener noreferrer`. No console errors. 401 tests pass.
-- Step 3: README.md (4 lines under the station voice credit) and "Website links for testing.md" (one checklist item).
+- Step 0: checked main. No `tools/make-voice.py`, no Kokoro commit, no `feature/kokoro-voice` branch, no samples. Made eight samples in `..\boomvoyage-voice-samples\samples` (Kokoro 0.9.4 in its own Python setup there); the owner chose `af_heart` (American female).
+- Step 1: `tools/make-voice.py` (new): makes the seven clips with Kokoro (default voice `af_heart`), cuts Kokoro's own silence, adds 0.05 s before and 0.15 s after, sets the loudest point to 0.45 (as the old clips) and writes mono MP3 at 64 kbps with ffmpeg, under the same file names. How to install and run it is at the top of the file. The seven clips in `audio/` were replaced: 1.33 to 1.48 s each, 84,212 bytes together (before: 335,476). 401 tests pass.
+
+- Step 2: the ElevenLabs credit is gone. `js/voice.js`: `VOICE_CREDIT` and its note removed (now says the clips are made with Kokoro by `tools/make-voice.py`). `js/main.js`: the credit line in the city menu removed; the Support line keeps its quiet style under its own class `support` (`css/style.css`, the rule that joined two lines removed). README.md: the credit sentence became "The voice is made with Kokoro (Apache 2.0) by `tools/make-voice.py`.", the clip size is now about 85 KB, one line for `tools/make-voice.py` in the file list. SUMMARY.md: the station voice line says Kokoro (Apache 2.0); future idea 1 (the licence) became "Music that follows the show."; test count 401; 368 words. "Website links for testing.md": the credit sentence and the "Under 'Station voice made with ElevenLabs'" wording removed. `tests/voice.test.js`: the credit test is replaced by one that checks no file names ElevenLabs, README and SUMMARY each say "Kokoro (Apache 2.0)" once, and `tools/make-voice.py` makes a clip for every place. Browser: the menu ends with the Support line; the seven clips decode (1.33 to 1.48 s, loudest point 0.42 to 0.44, speech from 0.07 s) and one played through the site's voice code; no console errors. 401 tests pass.
 
 ## In progress
 - nothing
 
 ## Next step
-- Push and open the pull request. Then the owner checks it (see the checklist item "Support link"). Do not merge from here.
+- Push and open the pull request (no trailers). The owner listens to the new voice with `?voyage=1`. Do not merge from here.
 
 ## Decisions
-- The link lives in the city menu, which opens from the top of the screen, so on a phone it is far from the buttons at the bottom and only visible after a tap on the city name.
-- No new file for two constants: they sit next to the menu code that uses them.
-
-- The city menu now scrolls on low screens (phones on their side). Before, its last lines were off the screen there.
+- The script needs Kokoro and PyTorch (about 1 GB). They are not in the repo; the script says how to install them. The site itself still has no build step.
+- 64 kbps mono is plenty for a short voice and makes the clips four times smaller.
 
 ## Problems / questions for the user
-- (still open from earlier tasks) Listen to the station voice on a real phone; check the ElevenLabs terms before the site earns money.
+- The new clips were checked by numbers, not by ear. Please listen with `?voyage=1`.

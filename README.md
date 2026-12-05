@@ -93,9 +93,9 @@ first, and your choice is remembered.
   says "Next stop, Tokyo". The speech-bubble button next to the sailboat
   (shown while voyage mode is on) turns it on and off; it is on at first
   and your choice is remembered. It follows mute and the volume slider. The
-  seven clips are in `audio/` (about 330 KB together); one is only loaded
+  seven clips are in `audio/` (about 85 KB together); one is only loaded
   when voyage mode is on, and a missing clip just means silence.
-  Station voice made with ElevenLabs.
+  The voice is made with Kokoro (Apache 2.0) by `tools/make-voice.py`.
 
 Support: a small "Support BoomVoyage" link at the foot of the city menu
 opens https://ko-fi.com/boomvoyage in a new tab. Its address and words are
@@ -359,7 +359,8 @@ js/engine.js            canvas layers, frame loop, rockets, waterfall, reflectio
 js/particles.js         particle pool with a hard cap
 js/fireworks.js         burst shapes (peony, willow, ring, palm, crossette, ...)
 js/show.js              show choreography, act names and the cue runner (pure logic)
-js/voice.js             station voice: clip for each place, on/off choice, timing, the credit text (pure logic)
+tools/make-voice.py     makes the seven voice clips with Kokoro (not part of the site)
+js/voice.js             station voice: clip for each place, on/off choice, timing (pure logic)
 js/voyage.js            voyage mode: order of the cities, when to sail, the fade (pure logic)
 js/newyear.js           New Year's Eve mode: time zones, midnights, the fake test clock (pure logic)
 js/life.js              life between shows: when the small events start and end (pure logic)

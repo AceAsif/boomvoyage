@@ -13,6 +13,7 @@ One page. Details are in `README.md` and `Website links for testing.md`.
 - **Postcards:** save a picture of the sky; 4:5 on phones.
 - **Hold-and-drag:** tap for a shell, hold for a big one, drag for comets.
 - **Station voice:** "Next stop, Tokyo" in voyage mode, made with Kokoro (Apache 2.0).
+- **Teleport:** picking a city by hand (voyage off) gives a short UFO glow, a whoosh and the voice.
 - **Share links:** a link replays the same show.
 - **Install as app:** on a phone's home screen.
 
@@ -26,7 +27,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step.
 - `js/show.js`: builds a show from a seed number.
 - `js/schedule.js`: the 2-minute clock.
 - `js/audio.js`, `js/lifesound.js`, `js/voice.js`: sound.
-- `js/voyage.js`, `js/newyear.js`, `js/postcard.js`, `js/touch.js`, `js/link.js`: one feature each.
+- `js/voyage.js`, `js/teleport.js`, `js/newyear.js`, `js/postcard.js`, `js/touch.js`, `js/link.js`: one feature each.
 - `js/scenes/`: one file per city.
 
 **A show:** the clock reaches zero, `show.js` turns a seed into timed cues, and the engine fires each one on time.
@@ -35,7 +36,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step.
 
 ## 3. Tests
 
-- **Automated:** 401 tests pass (`node --test`). They cover every feature above.
+- **Automated:** 410 tests pass (`node --test`). They cover every feature above.
 - **By hand, still to do:**
   - Frame rate in Chrome and Firefox (`?debug=1`).
   - Every city on a phone, upright and sideways.
@@ -44,6 +45,7 @@ Plain HTML, CSS and JavaScript. No framework, no build step.
   - Install as app.
   - New Year's Eve links (passed on a desktop).
   - Station voice on a phone.
+  - Teleport sound and look on a phone.
 
 ## 4. Future improvements
 

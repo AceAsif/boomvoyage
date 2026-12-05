@@ -93,9 +93,20 @@ first, and your choice is remembered.
   says "Next stop, Tokyo". The speech-bubble button next to the sailboat
   (shown while voyage mode is on) turns it on and off; it is on at first
   and your choice is remembered. It follows mute and the volume slider. The
-  seven clips are in `audio/` (about 85 KB together); one is only loaded
-  when voyage mode is on, and a missing clip just means silence.
+  seven clips are in `audio/` (about 85 KB together); they are only loaded
+  when voyage mode is on, or when the city menu opens (for the teleport
+  below), and a missing clip just means silence.
   The voice is made with Kokoro (Apache 2.0) by `tools/make-voice.py`.
+
+Teleport: with voyage mode off, picking a city by hand from the city menu
+shows a short teal and purple glow (about 1.8 seconds) with a small flying
+saucer and a funny caption ("Beaming up to Paris"), plays a synthesised
+whoosh and then the same "Next stop, <city>" clip (same Station voice
+switch and `?voice=0`). The city and its show change at once underneath,
+so the countdown is never delayed. A second pick skips straight to the new
+city. With reduce motion it is a plain fade with the caption only. It never
+runs on page load, from a share link or in voyage mode. The captions and
+the code are in `js/teleport.js`.
 
 Support: a small "Support BoomVoyage" link at the foot of the city menu
 opens https://ko-fi.com/boomvoyage in a new tab. Its address and words are
@@ -299,6 +310,7 @@ There are 333 tests in `tests/`:
 - `sydney.test.js` — where the bridge waterfall hangs on wide and on portrait screens.
 - `newyork.test.js`, `tokyo.test.js`, `hongkong.test.js` — each new city: registered, share link, own themes and act names, its signature effect and its anchors on seven screen sizes, landmarks whole, life layers and sounds, postcard caption.
 - `voice.test.js` — the station voice: each place's clip and that the file is there, the saved on/off choice, `?voice=0`, when a clip may load and start, and that it goes through the master volume and the limiter.
+- `teleport.test.js` — the teleport: every caption names the city, not on load, share links or voyage mode, the reduce-motion fade, a second pick replaces the first, the voice follows the switch and `?voice=0`, the whoosh goes through the shared volume.
 - `voyage.test.js` — voyage mode: city order and wrap-around, never during a show, only after the life events have faded, the sail always fits before the next show, the city changes only in the dark, the saved on/off choice, `?voyage=1`.
 - `newyear.test.js` — New Year's Eve mode with a fake clock: time-zone maths (also summer time), each city's real midnight, the order of the midnights, on and off dates, the quiet gap before a midnight, the bigger midnight show, `?clock=` parsing.
 - `scenes.test.js` also checks every place the same way: a `?scene=` link opens it,
@@ -361,6 +373,7 @@ js/fireworks.js         burst shapes (peony, willow, ring, palm, crossette, ...)
 js/show.js              show choreography, act names and the cue runner (pure logic)
 tools/make-voice.py     makes the seven voice clips with Kokoro (not part of the site)
 js/voice.js             station voice: clip for each place, on/off choice, timing (pure logic)
+js/teleport.js          the teleport when a city is picked by hand: captions, whoosh, overlay
 js/voyage.js            voyage mode: order of the cities, when to sail, the fade (pure logic)
 js/newyear.js           New Year's Eve mode: time zones, midnights, the fake test clock (pure logic)
 js/life.js              life between shows: when the small events start and end (pure logic)

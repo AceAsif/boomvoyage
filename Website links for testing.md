@@ -219,9 +219,7 @@ The panel says "station voice: on" or "off". When the picture says "Sailing
 to Tokyo", you hear the three bell notes and then a woman's voice: "Next
 stop, Tokyo". With `voice=0`, or after a tap on the speech-bubble button,
 you hear only the bells. Mute (M) silences the voice too, and the volume
-slider makes it quieter. The button is hidden while voyage mode is off. At
-the foot of the city menu there is a small line: "Station voice made with
-ElevenLabs".
+slider makes it quieter. The button is hidden while voyage mode is off.
 
 To hear it without waiting two minutes: open the first link, tap to start,
 and wait for the show to end (about 50 seconds) and then about one more
@@ -340,9 +338,8 @@ muted, or two quiet sounds are already playing).
 
 Tick each one when it looks and sounds right.
 
-- [ ] **Support link.** Tap the city name to open the menu. Under "Station
-      voice made with ElevenLabs" there is a small "Support BoomVoyage"
-      line. Tap it: https://ko-fi.com/boomvoyage opens in a new tab and the
+- [ ] **Support link.** Tap the city name to open the menu. At its foot
+      there is a small "Support BoomVoyage" line. Tap it: https://ko-fi.com/boomvoyage opens in a new tab and the
       show keeps playing in the first tab. On a phone held sideways, scroll
       the menu to reach it: the menu ends above the bottom buttons. With a
       keyboard: Tab to the link and press Enter: it opens the page and does

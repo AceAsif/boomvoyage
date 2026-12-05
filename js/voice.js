@@ -3,15 +3,8 @@
 // "Sailing to Tokyo". Pure logic: no page, no audio. The playing itself is
 // in js/audio.js (say, loadVoice, hushVoice) and the wiring in js/main.js.
 //
-// The clips are the only recorded sound on the site. They were made with
-// ElevenLabs on its free plan, which asks for a credit.
-//
-// TO REMOVE THE CREDIT LATER (when the clips are replaced by licensed ones):
-// set VOICE_CREDIT to '' here. The line in the place menu then disappears by
-// itself. Then delete the credit sentence in README.md and in SUMMARY.md
-// (search for "ElevenLabs"), and the test "the credit is shown" in
-// tests/voice.test.js.
-export const VOICE_CREDIT = 'Station voice made with ElevenLabs';
+// The clips are the only recorded sound on the site. They are made with
+// Kokoro (Apache 2.0) by tools/make-voice.py.
 
 export const VOICE_KEY = 'boomvoyage.voice';
 

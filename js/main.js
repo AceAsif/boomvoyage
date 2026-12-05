@@ -13,7 +13,7 @@ import { createLife } from './life.js';
 import { slideTo, toggleSound, toPercent, VOLUME_STEP } from './volume.js';
 import { drawPostcard, postcardCaption, postcardFileName, postcardRoute, postcardLayout, createMomentPicker } from './postcard.js';
 import { newYearState, newYearWindow, upcomingStop, showTimeNearMidnight, mayStartShow, isMidnightShow, midnightLabel, newYearTitle, formatLongCountdown } from './newyear.js';
-import { VOICE_CREDIT, VOICE_DELAY, voiceFile, initialVoice, loadVoice, saveVoice, shouldLoadVoice } from './voice.js';
+import { VOICE_DELAY, voiceFile, initialVoice, loadVoice, saveVoice, shouldLoadVoice } from './voice.js';
 import { nextStop, stopLabel, sailCaption, initialVoyage, loadVoyage, saveVoyage, shouldPrepare, shouldSail, lifeRemaining, sailAt, sailLength } from './voyage.js';
 import { HOLD_MS, RING_DELAY_MS, MAX_PRESSES, LIMITS, startPress, pressMove, pressTick, pressUp, createTrail, cometFor, tapShell, bigShell, createBucket, paceFor, hasRoom, createRandom } from './touch.js';
 import { createSchedule, isDue, restart, remainingMs, progress, formatCountdown } from './schedule.js';
@@ -490,18 +490,9 @@ function buildMenu() {
   soon.setAttribute('aria-disabled', 'true');
   soon.textContent = 'More places are on the way';
   menu.append(soon);
-  // The credit for the station voice. The words are in js/voice.js, and
-  // only there: empty them and this line is gone.
-  if (VOICE_CREDIT) {
-    const credit = document.createElement('li');
-    credit.className = 'credit';
-    credit.setAttribute('role', 'note');
-    credit.textContent = VOICE_CREDIT;
-    menu.append(credit);
-  }
   if (SUPPORT_URL) {
     const support = document.createElement('li');
-    support.className = 'credit support';
+    support.className = 'support';
     support.setAttribute('role', 'note');
     const a = document.createElement('a');
     a.href = SUPPORT_URL;

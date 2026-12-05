@@ -215,8 +215,8 @@ body.ambient .hold-ring { display: none; }
 .scene-menu li[aria-selected="true"] { color: var(--ember); }
 .scene-menu li.soon { cursor: default; color: var(--ivory-dim); font-style: italic; font-family: var(--display); }
 .scene-menu li.soon:hover { background: none; }
-/* A credit, small and quiet, at the foot of the place menu. */
-.scene-menu li.credit {
+/* The support link: small and quiet, at the foot of the place menu. */
+.scene-menu li.support {
   cursor: default;
   margin-top: 4px;
   padding-top: 9px;
@@ -226,9 +226,7 @@ body.ambient .hold-ring { display: none; }
   letter-spacing: 0.06em;
   opacity: 0.75;
 }
-.scene-menu li.credit:hover { background: none; }
-/* The support link sits under the credit: one rule above both, not two. */
-.scene-menu li.credit + li.credit { margin-top: 0; padding-top: 2px; border-top: 0; }
+.scene-menu li.support:hover { background: none; }
 .scene-menu li.support a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .scene-menu li.support a:hover, .scene-menu li.support a:focus-visible { color: var(--ember); }
 

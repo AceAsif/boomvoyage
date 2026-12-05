@@ -221,6 +221,10 @@ body.ambient .hold-ring { display: none; }
   opacity: 0.75;
 }
 .scene-menu li.credit:hover { background: none; }
+/* The support link sits under the credit: one rule above both, not two. */
+.scene-menu li.credit + li.credit { margin-top: 0; padding-top: 2px; border-top: 0; }
+.scene-menu li.support a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.scene-menu li.support a:hover, .scene-menu li.support a:focus-visible { color: var(--ember); }
 
 /* Show title: appears for a few seconds when a show begins */
 .show-title {

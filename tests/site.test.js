@@ -150,3 +150,18 @@ test('there is no service worker (nothing can serve an old version after a deplo
   const sources = [html, ...fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))];
   for (const text of sources) assert.ok(!/serviceWorker\s*\.\s*register/.test(text), 'a service worker is registered');
 });
+
+test('the support link: one address and one label in the code, a new tab, no tracking', () => {
+  const code = ['js/main.js', 'index.html', 'css/style.css'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+  const main = code[0];
+  assert.match(main, /const SUPPORT_URL = 'https:\/\/ko-fi\.com\/boomvoyage';/);
+  assert.match(main, /const SUPPORT_LABEL = 'Support BoomVoyage';/);
+  assert.equal(code.join('').split('ko-fi.com').length - 1, 1, 'the address is written in more than one place');
+  assert.equal(code.join('').split('Support BoomVoyage').length - 1, 1, 'the label is written in more than one place');
+  assert.match(main, /a\.target = '_blank';/);
+  assert.match(main, /a\.rel = 'noopener noreferrer';/);
+  // Enter on the focused link opens it; it must not start a show instead.
+  assert.match(main, /closest\('button, a, \[role="option"\]'\)/);
+  // No outside scripts at all: no tracking, no ads.
+  for (const src of html.matchAll(/<script[^>]*src="([^"]+)"/g)) assert.ok(!/^(https?:)?\/\//.test(src[1]), `outside script ${src[1]}`);
+});

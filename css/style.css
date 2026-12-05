@@ -192,6 +192,12 @@ body.ambient .hold-ring { display: none; }
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   animation: rise 0.22s var(--ease);
+  /* On a low screen (a phone on its side) the menu scrolls and ends above the
+     bottom buttons, so its last lines can be reached and never sit on them. */
+  max-height: calc(100vh - var(--footer, 80px) - 120px);
+  max-height: calc(100dvh - var(--footer, 80px) - 120px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .scene-menu li {
   display: flex;
@@ -221,6 +227,10 @@ body.ambient .hold-ring { display: none; }
   opacity: 0.75;
 }
 .scene-menu li.credit:hover { background: none; }
+/* The support link sits under the credit: one rule above both, not two. */
+.scene-menu li.credit + li.credit { margin-top: 0; padding-top: 2px; border-top: 0; }
+.scene-menu li.support a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.scene-menu li.support a:hover, .scene-menu li.support a:focus-visible { color: var(--ember); }
 
 /* Show title: appears for a few seconds when a show begins */
 .show-title {

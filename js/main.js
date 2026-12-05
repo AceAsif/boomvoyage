@@ -464,6 +464,11 @@ function setScene(id) {
   preloadVoice();           // voyage mode goes on from here: get the next stop's clip
 }
 
+// The quiet "support" link at the foot of the place menu: the only place its
+// address and words are written. Set SUPPORT_URL to '' to remove the link.
+const SUPPORT_URL = 'https://ko-fi.com/boomvoyage';
+const SUPPORT_LABEL = 'Support BoomVoyage';
+
 function buildMenu() {
   const menu = $('sceneMenu');
   for (const s of scenes) {
@@ -493,6 +498,18 @@ function buildMenu() {
     credit.setAttribute('role', 'note');
     credit.textContent = VOICE_CREDIT;
     menu.append(credit);
+  }
+  if (SUPPORT_URL) {
+    const support = document.createElement('li');
+    support.className = 'credit support';
+    support.setAttribute('role', 'note');
+    const a = document.createElement('a');
+    a.href = SUPPORT_URL;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = SUPPORT_LABEL;
+    support.append(a);
+    menu.append(support);
   }
 }
 
@@ -1003,7 +1020,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeLinkBox(); closeMenu(); closeVolume(); if (e.target === $('volume')) $('muteBtn').focus(); setAmbient(false); return; }
   if (e.target.closest && e.target.closest('input, textarea')) return; // typing or selecting: keys are not shortcuts
   if (!started) return; // Enter / Space on the start button are handled by the browser
-  const onControl = e.target.closest && e.target.closest('button, [role="option"]');
+  const onControl = e.target.closest && e.target.closest('button, a, [role="option"]');
   const key = e.key.toLowerCase();
   // ?debug=1 only: hear each life sound at once, without waiting for its event.
   if (link.debug && /^[1-9]$/.test(key) && LIFE_SOUNDS[Number(key) - 1]) {

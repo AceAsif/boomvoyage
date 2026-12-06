@@ -28,7 +28,7 @@ const canvas = $('stage');
 const ui = $('ui');
 const engine = new Engine(canvas, { reducedMotion });
 const sound = new Sound();
-// The playful change of city for a pick by hand outside voyage mode (js/teleport.js).
+// The playful change of city for a pick by hand from the menu (js/teleport.js).
 const teleport = createTeleport({ el: $('teleport'), text: $('teleportTo'), sound, calm: reducedMotion });
 
 function stored(key) {
@@ -421,7 +421,8 @@ function voyageTick(dt, remaining) {
   const target = sailTarget();
   const state = {
     on: !!target, started, showing: !!current, busy: engine.busy, life: life.active.length,
-    remaining, hidden: document.hidden, sailing: !!sail, sailed: !!schedule && sailedFor === schedule.nextAt,
+    remaining, hidden: document.hidden, sailing: !!sail || teleport.active,   // no sail while a teleport plays: one transition at a time
+    sailed: !!schedule && sailedFor === schedule.nextAt,
   };
   if (sail) {
     sail.t += dt;
@@ -462,7 +463,7 @@ function setScene(id) {
   sound.setScene(scene.sound);
   life = makeLife();
   renderScene();
-  const teleporting = shouldTeleport({ voyage, started });
+  const teleporting = shouldTeleport({ started });   // voyage mode, if on, goes on from here
   if (teleporting) showAfterTeleport();
   else if (started) launch();    // a new harbour says hello with a show
   updateClock();
@@ -522,7 +523,7 @@ function buildMenu() {
 }
 
 function openMenu() {
-  for (const file of menuClips(sceneIds(), { voyage, voice, started })) sound.loadVoice(file);   // no wait for the teleport voice
+  for (const file of menuClips(sceneIds(), { voice, started })) sound.loadVoice(file);   // no wait for the teleport voice
   $('sceneMenu').hidden = false;
   $('sceneBtn').setAttribute('aria-expanded', 'true');
 }

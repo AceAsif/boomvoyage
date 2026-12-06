@@ -1,5 +1,5 @@
 // The teleport (js/teleport.js): the playful change of city for a pick by
-// hand from the city menu while voyage mode is off.
+// hand from the city menu, with voyage mode off or on.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -32,10 +32,10 @@ test('every caption names the city, and the random pick reaches every line', () 
 
 // ---------- when it runs ----------
 
-test('no teleport before "Tap to start" (first load, share links) or in voyage mode', () => {
-  assert.equal(shouldTeleport({ voyage: false, started: false }), false);
-  assert.equal(shouldTeleport({ voyage: true, started: true }), false);
-  assert.equal(shouldTeleport({ voyage: parseLink('?voyage=1').voyage, started: true }), false);
+test('no teleport before "Tap to start" (first load, share links, ?voyage=1); a pick after it teleports, voyage on or off', () => {
+  assert.equal(shouldTeleport({ started: false }), false);
+  assert.equal(shouldTeleport({ voyage: parseLink('?voyage=1').voyage, started: false }), false);
+  assert.equal(shouldTeleport({ voyage: true, started: true }), true);
   assert.equal(shouldTeleport({ voyage: false, started: true }), true);
 });
 
@@ -69,7 +69,7 @@ test('the voice follows the Station voice switch and ?voice=0', () => {
 test('the menu loads every city clip only when a teleport could say it', () => {
   assert.deepEqual(menuClips(ids, { voyage: false, voice: true, started: true }), ids.map((id) => `audio/next-stop-${id}.mp3`));
   assert.deepEqual(menuClips(ids, { voyage: false, voice: false, started: true }), []);
-  assert.deepEqual(menuClips(ids, { voyage: true, voice: true, started: true }), []);
+  assert.deepEqual(menuClips(ids, { voyage: true, voice: true, started: true }), ids.map((id) => `audio/next-stop-${id}.mp3`), 'voyage on: loaded too');
   assert.deepEqual(menuClips(ids, { voyage: false, voice: true, started: false }), []);
 });
 
@@ -163,4 +163,24 @@ test('after a teleport the show is put on the countdown, not started at once', (
   assert.ok(/heldForMidnight\(\)/.test(wait), 'a near midnight keeps its own rules');
   // A new pick starts from schedule = null, so the old wait is gone.
   assert.ok(setScene.indexOf('schedule = null;') < setScene.indexOf('showAfterTeleport()'));
+});
+
+// ---------- with voyage mode on ----------
+
+test('voyage mode: a pick by hand teleports and voyage goes on; the automatic sail is untouched', () => {
+  const main = read('js/main.js');
+  const setScene = main.slice(main.indexOf('function setScene('), main.indexOf('function showAfterTeleport('));
+  assert.ok(setScene.includes('shouldTeleport({ started })'), 'not gated on voyage');
+  assert.ok(!/voyage\s*=|setVoyage\(/.test(setScene), 'a pick never turns voyage mode off');
+  // A sail under way is ended first, so its caption and voice give way to the teleport.
+  assert.ok(setScene.indexOf('cancelSail()') < setScene.indexOf('teleport.play('));
+  const sail = main.slice(main.indexOf('function beginSail('), main.indexOf('function endSail('));
+  assert.ok(sail.includes("sound.life('travel', { now: true })") && sail.includes('sayNextStop(next.id)') && sail.includes('sailCaption(next.name)'));
+  assert.ok(!sail.includes('teleport'), 'the automatic sail does not teleport');
+});
+
+test('no sail starts while a teleport is playing: one transition at a time', () => {
+  const main = read('js/main.js');
+  const tick = main.slice(main.indexOf('function voyageTick('), main.indexOf('function setScene('));
+  assert.match(tick, /sailing: !!sail \|\| teleport\.active/);
 });

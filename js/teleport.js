@@ -1,11 +1,12 @@
 // The teleport: a short, playful change of city when the visitor picks a
-// place by hand from the city menu while voyage mode is off. A teal and
+// place by hand from the city menu, with voyage mode off or on (voyage mode
+// then goes on from the picked city). The automatic sails are not touched. A teal and
 // purple glow with a small flying saucer, a funny caption, a synthesised
 // "whoosh" and then the same "Next stop, <city>" clip as voyage mode.
 //
 // The city itself changes at once (in main.js); its first show is set on
 // the countdown for after the glow and a short pause (teleportWait).
-// Voyage mode, first load, share links and ?voyage=1 never get here.
+// Page load, share links and ?voyage=1 never get here: only a menu pick does.
 import { voiceFile } from './voice.js';
 
 // The captions, picked at random. Add or change lines here only.
@@ -29,10 +30,9 @@ export function teleportCaption(name, random = Math.random) {
   return TELEPORT_LINES[i].replace('{city}', name);
 }
 
-// Only after "Tap to start" (no sound or show before that), and never in
-// voyage mode, which has its own sail.
-export function shouldTeleport({ voyage, started }) {
-  return !!(started && !voyage);
+// Only after "Tap to start": no sound or show before that.
+export function shouldTeleport({ started }) {
+  return !!started;
 }
 
 // The clip to say after the whoosh, or null: same switch as voyage mode
@@ -42,8 +42,8 @@ export function teleportClip({ voice }, sceneId) {
 }
 
 // The clips to load when the city menu opens, so the voice has no wait.
-export function menuClips(ids, { voyage, voice, started }) {
-  if (!shouldTeleport({ voyage, started })) return [];
+export function menuClips(ids, { voice, started }) {
+  if (!shouldTeleport({ started })) return [];
   return ids.map((id) => teleportClip({ voice }, id)).filter(Boolean);
 }
 

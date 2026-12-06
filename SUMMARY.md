@@ -13,7 +13,7 @@ One page. Details are in `README.md` and `Website links for testing.md`.
 - **Postcards:** save a picture of the sky; 4:5 on phones.
 - **Hold-and-drag:** tap for a shell, hold for a big one, drag for comets.
 - **Station voice:** "Next stop, Tokyo" in voyage mode, made with Kokoro (Apache 2.0).
-- **Teleport:** picking a city by hand (voyage off): UFO glow, whoosh, voice; the show follows 2.5 s later.
+- **Teleport:** picking a city by hand: UFO glow, whoosh, voice; the show follows 2.5 s later.
 - **Share links:** a link replays the same show.
 - **Install as app:** on a phone's home screen.
 

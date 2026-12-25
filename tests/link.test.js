@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLink, buildShareLink, slugify } from '../js/link.js';
+import fs from 'node:fs';
 
 test('slugify makes safe ids from theme names', () => {
   assert.equal(slugify('Ember & Jade'), 'ember-jade');
@@ -9,7 +10,7 @@ test('slugify makes safe ids from theme names', () => {
 });
 
 test('an empty or missing query gives all defaults', () => {
-  const none = { scene: null, seed: null, theme: null, ambient: false, debug: false, voyage: null, voice: null, clock: null };
+  const none = { scene: null, seed: null, theme: null, ambient: false, debug: false, grand: false, voyage: null, voice: null, clock: null };
   assert.deepEqual(parseLink(''), none);
   assert.deepEqual(parseLink(), none);
   assert.deepEqual(parseLink('?'), none);
@@ -19,7 +20,7 @@ test('an empty or missing query gives all defaults', () => {
 test('a full share link is read correctly', () => {
   assert.deepEqual(
     parseLink('?scene=sydney&seed=3735928559&theme=ember-jade'),
-    { scene: 'sydney', seed: 3735928559, theme: 'ember-jade', ambient: false, debug: false, voyage: null, voice: null, clock: null },
+    { scene: 'sydney', seed: 3735928559, theme: 'ember-jade', ambient: false, debug: false, grand: false, voyage: null, voice: null, clock: null },
   );
 });
 
@@ -61,7 +62,7 @@ test('ambient: on for 1, true, yes, on and a bare flag; off for 0, false, no, of
 test('buildShareLink makes a link that parseLink reads back', () => {
   const link = buildShareLink('https://example.github.io/boomvoyage/', { scene: 'sydney', seed: 123456, theme: 'waratah' });
   assert.equal(link, 'https://example.github.io/boomvoyage/?scene=sydney&seed=123456&theme=waratah');
-  assert.deepEqual(parseLink(new URL(link).search), { scene: 'sydney', seed: 123456, theme: 'waratah', ambient: false, debug: false, voyage: null, voice: null, clock: null });
+  assert.deepEqual(parseLink(new URL(link).search), { scene: 'sydney', seed: 123456, theme: 'waratah', ambient: false, debug: false, grand: false, voyage: null, voice: null, clock: null });
 });
 
 test('buildShareLink drops the old query string and hash, and keeps the folder', () => {
@@ -80,5 +81,23 @@ test('debug is an on/off option like ambient', () => {
   assert.equal(parseLink('?debug').debug, true);
   assert.equal(parseLink('?debug=0').debug, false);
   assert.equal(parseLink('?ambient=1').debug, false);
-  assert.deepEqual(parseLink('?ambient=1&debug=1'), { scene: null, seed: null, theme: null, ambient: true, debug: true, voyage: null, voice: null, clock: null });
+  assert.deepEqual(parseLink('?ambient=1&debug=1'), { scene: null, seed: null, theme: null, ambient: true, debug: true, grand: false, voyage: null, voice: null, clock: null });
+});
+
+test('a midnight show link says grand=1 and opens as the grand show', () => {
+  const link = buildShareLink('https://example.com/', { scene: 'sydney', seed: 9, theme: 'waratah', grand: true });
+  assert.equal(new URL(link).searchParams.get('grand'), '1');
+  assert.equal(parseLink(new URL(link).search).grand, true);
+  assert.equal(new URL(buildShareLink('https://example.com/', { scene: 'sydney', seed: 9 })).searchParams.has('grand'), false);
+  const main = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /grand: link\.grand/, 'the opened link keeps grand for its first show');
+  assert.match(main, /grand: !!midnight \|\| !!shared\?\.grand \}\);/, 'the first show is built grand');
+});
+
+test('before the first show, Copy link copies a plain ?scene= link', () => {
+  assert.equal(buildShareLink('https://example.com/?x=1', { scene: 'tokyo' }), 'https://example.com/?scene=tokyo');
+  const main = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const share = main.slice(main.indexOf('async function shareLink('), main.indexOf('// ---------- postcard'));
+  assert.ok(!/if \(!lastShow\) return/.test(share), 'Copy link is silent before the first show');
+  assert.match(share, /lastShow \?\? \{ scene: scene\.id \}/);
 });

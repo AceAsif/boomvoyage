@@ -1,6 +1,7 @@
 // Voyage mode rules (js/voyage.js), its link option and its saved choice.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { VOYAGE_KEY, SAIL, SAIL_CALM, sailLength, nextStop, stopLabel, sailCaption, initialVoyage, loadVoyage, saveVoyage, shouldPrepare, shouldSail, lifeRemaining, sailAt } from '../js/voyage.js';
 import { parseLink, buildShareLink } from '../js/link.js';
 import { scenes } from '../js/scenes/index.js';
@@ -177,7 +178,7 @@ test('the way to the next city has its own quiet sound (the travel cue), built b
 });
 
 test('the page has a clear on/off button for voyage mode, off until the page says otherwise, and the key V', async () => {
-  const fs = await import('node:fs');
+  // fs is imported at the top
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const button = html.match(/<button id="voyageBtn"[^>]*>/);
   assert.ok(button, 'no voyage button');
@@ -191,4 +192,28 @@ test('the page has a clear on/off button for voyage mode, off until the page say
   assert.match(main, /finishSail\(\);\s+\/\/ a show never starts in the middle of a sail/);
   const css = fs.readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
   assert.match(css, /#voyageBtn \{ grid-column: 2; grid-row: 2; \}/, 'it has its own place in the phone layout');
+});
+
+test('picking the current city during a sail stops it, and no new sail sets off in the same quiet stretch', () => {
+  const main = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const setScene = main.slice(main.indexOf('function setScene('), main.indexOf('function showAfterTeleport('));
+  // After cancelSail the stretch counts as sailed, before the "same city" return.
+  assert.match(setScene, /cancelSail\(\); sailedFor = schedule \? schedule\.nextAt : 0;/);
+  assert.ok(setScene.indexOf('sailedFor = schedule') < setScene.indexOf('if (next === scene) return;'));
+  // With sailedFor === nextAt the rule says no sail.
+  assert.equal(shouldSail(quiet({ sailed: true })), false);
+  assert.equal(shouldSail(quiet()), true);
+});
+
+test('a held key acts once: key repeats are ignored', () => {
+  const main = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const keys = main.slice(main.indexOf("document.addEventListener('keydown'"));
+  assert.ok(keys.indexOf('if (e.repeat) return;') > -1 && keys.indexOf('if (e.repeat) return;') < keys.indexOf('launch()'));
+});
+
+test('the station voice switch is always shown, also on a phone', () => {
+  const css = fs.readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
+  assert.ok(!/#voiceBtn \{ display: none/.test(css));
+  assert.ok(!/voyage-on/.test(css));
+  assert.match(css, /#voiceBtn \{ grid-column: 3; grid-row: 2; \}/);
 });

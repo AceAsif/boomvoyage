@@ -5,6 +5,7 @@ import { parseClock } from './newyear.js';
 //   ?scene=sydney          which harbour to open
 //   ?seed=3735928559       which show to play first (the show's own seed)
 //   ?theme=ember-jade      which colour theme that show used
+//   ?grand=1               that show was a New Year's midnight show (one more act, longer finale)
 //   ?ambient=1             start in ambient (TV) mode
 //   ?voyage=1              start with voyage mode on (?voyage=0: off)
 //   ?voice=0               start with the station voice off (?voice=1: on)
@@ -12,7 +13,7 @@ import { parseClock } from './newyear.js';
 //                          New Year's Eve mode; it changes nothing else)
 //   ?debug=1               show a small frame-rate meter
 //
-// A "Copy link" link carries scene + seed + theme, so the receiver's first
+// A "Copy link" link carries scene + seed + theme (+ grand), so the receiver's first
 // show is the same show the sender saw.
 
 // "Ember & Jade" -> "ember-jade"
@@ -49,17 +50,19 @@ export function parseLink(search = '') {
   // The station voice of voyage mode, the same way (see js/voice.js).
   const voice = p.has('voice') ? flag('voice') : null;
 
-  return { scene: id(p.get('scene')), seed, theme: id(p.get('theme')), ambient: flag('ambient'), debug: flag('debug'), voyage, voice, clock: parseClock(p.get('clock')) };
+  return { scene: id(p.get('scene')), seed, theme: id(p.get('theme')), ambient: flag('ambient'), debug: flag('debug'), grand: flag('grand'), voyage, voice, clock: parseClock(p.get('clock')) };
 }
 
 // Builds the link to share. `href` is the address of the current page; any
-// old query string or #hash is dropped. `show` is { scene, seed, theme }.
+// old query string or #hash is dropped. `show` is { scene, seed, theme, grand };
+// with only { scene } (no show seen yet) the link opens the place.
 export function buildShareLink(href, show) {
   const url = new URL(href);
   url.search = '';
   url.hash = '';
   url.searchParams.set('scene', show.scene);
-  url.searchParams.set('seed', String(show.seed >>> 0));
+  if (show.seed != null) url.searchParams.set('seed', String(show.seed >>> 0));
   if (show.theme) url.searchParams.set('theme', show.theme);
+  if (show.grand) url.searchParams.set('grand', '1');
   return url.toString();
 }

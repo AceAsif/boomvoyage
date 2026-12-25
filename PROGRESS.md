@@ -1,25 +1,20 @@
-# Progress - Teleport with voyage mode on
-Branch: feature/teleport-with-voyage (made from main at 36d9da6, after PR #16 was merged)
-Last updated: 2026-12-06
+# Progress - Audit fixes (voice switch, held key, sail, midnight link, copy link)
+Branch: fix/audit-voice-repeat-sail-midnight (made from main)
+Last updated: 2026-12-25
 
-Task: the teleport also runs for a city picked by hand while voyage mode is on. Voyage mode stays on and goes on from the picked city. The automatic sails do not change.
-(Notes of earlier tasks are in git history: see PROGRESS.md at commit 36d9da6.)
+(Notes of earlier tasks are in git history.)
 
 ## Done
-- Step 0 (check): before this change, a pick by hand with voyage mode on kept voyage mode ON, changed the city at once, started its show at once (no transition), and the voyage went on from the picked city. Seen in the browser with `?voyage=1`.
-- Step 1: `js/teleport.js`: `shouldTeleport` and `menuClips` no longer look at voyage mode. `js/main.js`: `setScene` teleports whenever the page has started; `voyageTick` counts a playing teleport as "sailing", so no sail can begin during it. A pick during a sail already ends the sail first (`cancelSail`/`finishSail`), and the teleport's voice replaces the sail's voice. Tests updated, 2 new; 415 pass.
-
-- Step 2: browser check with `?voyage=1`: a pick teleports ("Flying saucer to Paris") with voyage still on; a pick during "Sailing to London" ended the sail at once (sail overlay gone) and only "Teleporting to New York" played; voyage stayed on and New York's show began after the pause. No console errors. Docs: README.md, "Website links for testing.md" (hand test), SUMMARY.md. 415 tests pass.
-
-## In progress
-- nothing
+- Step 1: the station voice switch is always shown (it speaks for picks by hand too); the phone grid always has the 5-column second row; debug text no longer says "only heard in voyage mode".
+- Step 2: a held key (Space) acts once: `if (e.repeat) return;` in the keydown handler.
+- Step 3: picking a city (also the current one) during a sail cancels it and marks the quiet stretch as sailed (`sailedFor = schedule.nextAt`), so no new sail sets off at once. Test added.
+- Step 4: a midnight show's Copy link carries `grand=1`; opening it builds the first show grand, like the sender saw.
+- Step 5: Copy link before the first show copies a plain `?scene=` link instead of doing nothing.
+- Tests: 420 pass.
 
 ## Next step
-- Open the pull request (no trailers). Do not merge. The owner checks it on a phone.
+- Check in a browser (desktop and phone width), then review and merge the PR.
 
 ## Decisions
-- A sail cannot really be due during a teleport: the first show is only 4.3 s away, shorter than a sail. The guard in `voyageTick` makes it sure anyway.
-- The automatic sail code (`beginSail`, `js/voyage.js`) is not changed.
-
-## Problems / questions for the user
-- The whoosh and reduce motion are still not checked on a real device.
+- The `voyage-on` body class had no other use, so it was removed.
+- Not checked in a real browser here (no Playwright on this machine).

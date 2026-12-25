@@ -44,9 +44,9 @@ const linkScene = link.scene && scenes.some((s) => s.id === link.scene) ? link.s
 let scene = getScene(linkScene ?? stored(SCENE_KEY));
 // The shared show plays first, but only if its harbour exists here.
 let pendingShared = link.seed !== null && (!link.scene || linkScene)
-  ? { seed: link.seed, theme: link.theme }
+  ? { seed: link.seed, theme: link.theme, grand: link.grand }
   : null;
-let lastShow = null;     // what "Copy link" shares: { scene, seed, theme }
+let lastShow = null;     // what "Copy link" shares: { scene, seed, theme, grand }
 let ambient = link.ambient; // ambient (TV) mode: only the show on screen
 // Voyage mode: sail to the next city after each show (see js/voyage.js).
 let voyage = initialVoyage(link.voyage, (() => { try { return loadVoyage(localStorage); } catch { return null; } })());
@@ -117,9 +117,9 @@ function startShow(now = Date.now(), { midnight = null } = {}) {
   const shared = pendingShared;
   pendingShared = null;
   const seed = shared ? shared.seed : (now ^ (showCount * 2654435761)) >>> 0;
-  const show = buildShow(scene.show, seed, { calm: reducedMotion, avoid: lastTitle, theme: shared?.theme, grand: !!midnight });
+  const show = buildShow(scene.show, seed, { calm: reducedMotion, avoid: lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
   lastTitle = show.title;
-  lastShow = { scene: scene.id, seed: show.seed, theme: show.themeId };
+  lastShow = { scene: scene.id, seed: show.seed, theme: show.themeId, grand: !!midnight || !!shared?.grand };
   current = { runner: createRunner(show), startedAt: now };
   sound.hushLife();     // life sounds fade away as the show begins
   sound.hushVoice();    // and so does the station voice, if a show was started in the middle of a sail
@@ -329,7 +329,6 @@ function renderVoyage() {
   btn.setAttribute('aria-pressed', String(voyage));
   btn.setAttribute('aria-label', voyage ? 'Voyage mode is on: sail to the next city after each show' : 'Voyage mode is off: stay in this city');
   btn.title = voyage ? 'Voyage mode on (V)' : 'Voyage mode (V)';
-  document.body.classList.toggle('voyage-on', voyage);   // the station voice switch is shown with it
 }
 
 function setVoyage(on) {
@@ -448,7 +447,10 @@ function voyageTick(dt, remaining) {
 function setScene(id) {
   const next = getScene(id);
   closeMenu();
-  if (sail) { if (sail.swapped || sail.midnight) finishSail(); else cancelSail(); }
+  if (sail) {
+    if (sail.swapped || sail.midnight) finishSail();
+    else { cancelSail(); sailedFor = schedule ? schedule.nextAt : 0; }   // this quiet stretch had its sail: no new one sets off at once
+  }
   sailReady = null;
   if (next === scene) return;
   scene = next;
@@ -580,8 +582,7 @@ function closeLinkBox() {
 }
 
 async function shareLink() {
-  if (!lastShow) return;
-  const url = buildShareLink(location.href, lastShow);
+  const url = buildShareLink(location.href, lastShow ?? { scene: scene.id });   // before the first show: just the place
   if (await copyText(url)) toast('Link copied');
   else showLinkBox(url);
 }
@@ -831,7 +832,7 @@ if (link.debug) {
       + `life: ${life.active.map((e) => e.id).join(', ') || '-'}\n`
       + `${newYearLine()}\n`
       + `your fireworks: ${skyCount.shells} shells · ${skyCount.big} big · ${skyCount.comets} comets · ${skyCount.heldBack} held back by the limits\n`
-      + `station voice: ${voice ? 'on' : 'off'}${voice && !voyage ? ' (only heard in voyage mode)' : ''}\n`
+      + `station voice: ${voice ? 'on' : 'off'} (voyage sails and picks by hand)\n`
       + `voyage: ${voyage ? (sail ? `sailing to ${sail.next.name}` : sailReady ? `on · ${getScene(sailReady.id).name} ${sailReady.prepared.ready ? 'ready' : 'being painted'}` : 'on') : 'off'}\n`
       + `life sounds: press ${LIFE_SOUNDS.map((kind, i) => `${i + 1} ${kind}`).join(' · ')}`;
   }, 500);
@@ -1027,6 +1028,7 @@ document.addEventListener('pointerdown', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   wake();
+  if (e.repeat) return; // a held key acts once: a held Space must not start show after show
   if (e.key === 'Escape') { closeLinkBox(); closeMenu(); closeVolume(); if (e.target === $('volume')) $('muteBtn').focus(); setAmbient(false); return; }
   if (e.target.closest && e.target.closest('input, textarea')) return; // typing or selecting: keys are not shortcuts
   if (!started) return; // Enter / Space on the start button are handled by the browser

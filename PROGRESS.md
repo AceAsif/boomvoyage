@@ -1,3 +1,15 @@
+# Progress - ? key help (feature plan Jan 2027, BoomVoyage 14)
+Branch: feature/key-help (made from main)
+Last updated: 2027-01-01
+
+## Done
+- js/main.js: the ? key shows all keys in the toast for 6 seconds (toast() takes an optional time).
+- README keys line mentions ?. tests/keys.test.js: ? is wired, and the help names every letter key
+  in the handler plus Space and Esc. 423 tests pass.
+
+## Next step
+- Check in a browser: press ? on desktop. Then review and merge the PR.
+
 # Progress - Audit fixes (voice switch, held key, sail, midnight link, copy link)
 Branch: fix/audit-voice-repeat-sail-midnight (made from main)
 Last updated: 2026-12-25

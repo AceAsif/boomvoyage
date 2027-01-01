@@ -7,6 +7,7 @@ import { scenes, getScene } from './scenes/index.js';
 import { buildShow, createRunner, actAt } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
+import { dailySeed } from './daily.js';
 import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
 import { createLife } from './life.js';
@@ -46,6 +47,8 @@ let scene = getScene(linkScene ?? stored(SCENE_KEY));
 let pendingShared = link.seed !== null && (!link.scene || linkScene)
   ? { seed: link.seed, theme: link.theme, grand: link.grand }
   : null;
+// ?daily=1: the first show is the day's show, the same for everyone today (UTC).
+if (!pendingShared && new URLSearchParams(location.search).get('daily') === '1') pendingShared = { seed: dailySeed(new Date()), theme: null, grand: false };
 let lastShow = null;     // what "Copy link" shares: { scene, seed, theme, grand }
 let ambient = link.ambient; // ambient (TV) mode: only the show on screen
 // Voyage mode: sail to the next city after each show (see js/voyage.js).

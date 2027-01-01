@@ -7,6 +7,7 @@ import { scenes, getScene } from './scenes/index.js';
 import { buildShow, createRunner, actAt } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
+import { WATCHED_KEY, readWatched, addWatched, placeNote } from './mystats.js';
 import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
 import { createLife } from './life.js';
@@ -114,6 +115,7 @@ function startShow(now = Date.now(), { midnight = null } = {}) {
   if (midnight && scene.id !== midnight.id) arrive(getScene(midnight.id), null);
   if (midnight) struckAt = midnight.at + clockOffset;   // this city has had its midnight: count down to the next
   showCount += 1;
+  store(WATCHED_KEY, JSON.stringify(addWatched(readWatched(stored(WATCHED_KEY)), scene.id)));   // "My stats" in the place menu
   const shared = pendingShared;
   pendingShared = null;
   const seed = shared ? shared.seed : (now ^ (showCount * 2654435761)) >>> 0;
@@ -525,6 +527,11 @@ function buildMenu() {
 }
 
 function openMenu() {
+  const watched = readWatched(stored(WATCHED_KEY));
+  for (const li of $('sceneMenu').querySelectorAll('[role="option"]')) {
+    const s = getScene(li.dataset.id);
+    li.querySelector('small').textContent = placeNote(s.country, watched[s.id]);
+  }
   for (const file of menuClips(sceneIds(), { voice, started })) sound.loadVoice(file);   // no wait for the teleport voice
   $('sceneMenu').hidden = false;
   $('sceneBtn').setAttribute('aria-expanded', 'true');

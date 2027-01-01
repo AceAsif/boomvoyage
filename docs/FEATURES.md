@@ -15,12 +15,15 @@ the build tracker and the audits. Plan item numbers refer to the January 2027 fe
 | #18 | Audit fixes: voice switch, held Space, same-city sail, grand midnight links, early Copy link | - | 2026-12-25 |
 | #19 | Show all keys when ? is pressed | 14 | 2027-01-01 |
 
-## Built, PR open (0)
+## Built, PR open (1)
 
-None.
+Built and tested, waiting for review. Nothing here is merged.
 
+| PR | Feature | Plan item | Opened |
+|---|---|---|---|
+| #28 | The day's show, the same for everyone (?daily=1) | 45 | 2027-01-02 |
 
-## Remaining planned (49)
+## Remaining planned (48)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -67,7 +70,6 @@ None.
 | 42 | Embed code | An iframe snippet for other sites | S | - |
 | 43 | Bengali UI | Menus in Bengali | M | Needs a human check |
 | 44 | Speed test | Frame-time checks in a headless browser | M | - |
-| 45 | Daily show | The same show for everyone today | S | - |
 | 46 | Real events list | A static list of big fireworks nights | S | Manual list |
 | 47 | Lantern festival | A lantern scene variant | M | - |
 | 48 | Ramadan lanterns | Lanterns instead of fireworks, on dates you set | S | Dates by hand |

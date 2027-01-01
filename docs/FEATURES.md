@@ -15,12 +15,15 @@ the build tracker and the audits. Plan item numbers refer to the January 2027 fe
 | #18 | Audit fixes: voice switch, held Space, same-city sail, grand midnight links, early Copy link | - | 2026-12-25 |
 | #19 | Show all keys when ? is pressed | 14 | 2027-01-01 |
 
-## Built, PR open (0)
+## Built, PR open (1)
 
-None.
+Built and tested, waiting for review. Nothing here is merged.
 
+| PR | Feature | Plan item | Opened |
+|---|---|---|---|
+| #22 | Play the same show on many screens at once (?sync=1) | 7 | 2027-01-02 |
 
-## Remaining planned (49)
+## Remaining planned (48)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -30,7 +33,6 @@ None.
 | 4 | Festival calendar | Special shows on set dates: Lunar New Year, Diwali, 4 July, Bonfire Night, Eid | M | Eid dates must come from a table you approve (no guessing) |
 | 5 | Drone show act | Light drones form shapes (heart, city name) between shells | M | - |
 | 6 | Clip recording | Records a 10-second video of the show (canvas recording, no permission) | M | File size on phones |
-| 7 | Shared clock sync | Two screens with the same link play the same show at the same time (seed from the clock, no server) | S | - |
 | 8 | Message overlay | `?msg=Happy Eid` shows a line of text in the sky | S | Abuse risk in shared links: limit the length and the characters |
 | 9 | Dawn and dusk skies | Sky colours follow the city's real local time | S | - |
 | 10 | Moon phase | The real moon phase drawn for tonight (calculated offline) | S | - |

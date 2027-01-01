@@ -849,6 +849,7 @@ if (typeof ResizeObserver === 'function') {
 }
 
 document.body.classList.toggle('ambient', ambient);
+document.body.classList.toggle('tv', new URLSearchParams(location.search).get('tv') === '1');   // ?tv=1: bigger controls
 $('ambientBtn').setAttribute('aria-pressed', String(ambient));
 buildMenu();
 renderScene();

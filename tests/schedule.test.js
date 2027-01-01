@@ -96,3 +96,28 @@ test('formatCountdown shows m:ss and rounds up to the next second', () => {
   assert.equal(formatCountdown(-500), '0:00');
   assert.equal(formatCountdown(600_000), '10:00');
 });
+
+import { nextSlot, slotStart, slotSeed } from '../js/schedule.js';
+
+test('sync: two screens opened at different moments wait for the same beat', () => {
+  const beat = 1_800_000_000_000 - (1_800_000_000_000 % TWO_MIN);
+  assert.equal(nextSlot(beat + 5_000, TWO_MIN), beat + TWO_MIN);
+  assert.equal(nextSlot(beat + 119_000, TWO_MIN), beat + TWO_MIN);
+  assert.equal(nextSlot(beat, TWO_MIN), beat + TWO_MIN);   // on the beat: the next one
+});
+
+test('sync: a show on time belongs to its beat, a late one does not', () => {
+  const beat = 1_800_000_000_000 - (1_800_000_000_000 % TWO_MIN);
+  assert.equal(slotStart(beat, TWO_MIN), beat);
+  assert.equal(slotStart(beat + 1_500, TWO_MIN), beat);
+  assert.equal(slotStart(beat + 2_500, TWO_MIN), null);
+  assert.equal(slotStart(beat + 60_000, TWO_MIN), null);
+});
+
+test('sync: the same beat gives the same seed, the next beat another', () => {
+  const beat = 1_800_000_000_000 - (1_800_000_000_000 % TWO_MIN);
+  assert.equal(slotSeed(beat, TWO_MIN), slotSeed(beat, TWO_MIN));
+  assert.notEqual(slotSeed(beat, TWO_MIN), slotSeed(beat + TWO_MIN, TWO_MIN));
+  const s = slotSeed(beat, TWO_MIN);
+  assert.ok(Number.isInteger(s) && s >= 0 && s <= 4294967295);
+});

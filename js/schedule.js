@@ -41,3 +41,25 @@ export function formatCountdown(ms) {
   const s = total % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
+
+// ---------- ?sync=1: many screens, one show ----------
+// Shows start on the wall clock's own beat (every 2 minutes from 00:00 UTC),
+// and the show's seed comes from that beat. Two screens with the same link
+// then play the same show at the same moment, with no server.
+
+// The next beat after `now`.
+export function nextSlot(now, intervalMs) {
+  return (Math.floor(now / intervalMs) + 1) * intervalMs;
+}
+
+// The beat a show starting at `now` belongs to, or null if it is more than
+// `graceMs` late (a woken tab, "Launch now"): that show is an ordinary one.
+export function slotStart(now, intervalMs, graceMs = 2000) {
+  const slot = Math.floor(now / intervalMs) * intervalMs;
+  return now - slot <= graceMs ? slot : null;
+}
+
+// The same beat always gives the same seed.
+export function slotSeed(slot, intervalMs) {
+  return Math.imul(Math.floor(slot / intervalMs), 2654435761) >>> 0;
+}

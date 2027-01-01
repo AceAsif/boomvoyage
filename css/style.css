@@ -88,6 +88,13 @@ button:focus-visible {
   to { opacity: 0; transform: translate(var(--x, 0), var(--y, 0)) scale(1.4); }
 }
 /* Reduce motion: no growing, the ring is simply there while pressing. */
+/* ?tv=1: everything on top of the picture half as big again, to be read
+   from a sofa and reached with a TV remote (Tab / arrows and Enter). */
+body.tv .ui,
+body.tv .float,
+body.tv .start-inner { zoom: 1.5; }
+body.tv :focus-visible { outline: 3px solid var(--ember); outline-offset: 3px; }
+
 @media (prefers-reduced-motion: reduce) {
   .hold-ring.is-on { opacity: 0.8; transform: translate(var(--x, 0), var(--y, 0)) scale(1); }
 }

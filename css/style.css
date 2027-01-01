@@ -550,6 +550,23 @@ body.ambient .float > :not(.toast) {
 }
 body.ambient #stage { cursor: none; }
 
+/* K key or ?tvclock=1: a large, quiet clock in ambient mode. */
+.big-clock {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 12vh;
+  text-align: center;
+  font-family: var(--display);
+  font-size: clamp(56px, 14vw, 180px);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 240, 220, 0.5);
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+body.ambient.tv-clock .big-clock { display: block; }
+
 /* ---------- Frame-rate meter (?debug=1 only) ---------- */
 
 .meter {

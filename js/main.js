@@ -547,7 +547,7 @@ function toast(text, ms = 2400) {
 }
 
 // Shown by the ? key. Keep in step with the keydown handler below and the README "Keys:" line.
-const KEY_HELP = 'Keys: Space show · M mute · P postcard · V voyage · F fullscreen · A ambient · Esc back · ? this help';
+const KEY_HELP = 'Keys: Space show · M mute · P postcard · V voyage · F fullscreen · A ambient · K clock in ambient · Esc back · ? this help';
 
 async function copyText(text) {
   try {
@@ -746,6 +746,22 @@ function setAmbient(on, { hint = false } = {}) {
   }
 }
 
+// A large clock in ambient mode (K key or ?tvclock=1), for a screen on a wall.
+// Remembered; it only shows while ambient mode is on.
+const TVCLOCK_KEY = 'boomvoyage.tvclock';
+let tvClock = new URLSearchParams(location.search).get('tvclock') === '1' || stored(TVCLOCK_KEY) === '1';
+const clockFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+function renderTvClock() {
+  document.body.classList.toggle('tv-clock', tvClock);
+  if (tvClock) $('bigClock').textContent = clockFormat.format(new Date());
+}
+function setTvClock(on) {
+  tvClock = on;
+  store(TVCLOCK_KEY, on ? '1' : '0');
+  renderTvClock();
+  toast(on ? (ambient ? 'Clock on' : 'Clock on · it shows in ambient mode') : 'Clock off');
+}
+
 // ---------- fullscreen ----------
 
 const root = document.documentElement;
@@ -866,7 +882,7 @@ $('startBtn').addEventListener('click', begin);
 
 // The clock text only needs a few updates per second. Browsers slow this
 // timer in background tabs, which is fine: every update reads Date.now().
-setInterval(() => { refreshNewYear(); alignWithMidnight(); checkSchedule(); updateClock(); }, 250);
+setInterval(() => { refreshNewYear(); alignWithMidnight(); checkSchedule(); updateClock(); renderTvClock(); }, 250);
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) sound.suspend(); else if (started) sound.resume();
@@ -1046,6 +1062,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (key === 'm') toggleMute();
   else if (key === 'f') toggleFullscreen();
+  else if (key === 'k') setTvClock(!tvClock);
   else if (key === 'p' && !ambient) savePostcard();
   else if (key === 'v') setVoyage(!voyage);
   else if (key === 'a') setAmbient(!ambient, { hint: true });

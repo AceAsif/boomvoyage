@@ -512,6 +512,14 @@ body.ambient .hold-ring { display: none; }
 .link-box .pill { min-height: 44px; padding: 0 18px; }
 
 /* The act caption: a small number and a name, like a programme card. */
+.sound-caption {
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 3px #000, 0 2px 16px rgba(0, 0, 0, 0.9);
+}
+.sound-caption:empty { display: none; }
+
 .act-caption {
   display: flex;
   flex-direction: column;
@@ -542,7 +550,7 @@ body.ambient .hold-ring { display: none; }
 
 /* Everything except the picture goes away. Only the short hint toast stays. */
 body.ambient .ui,
-body.ambient .float > :not(.toast) {
+body.ambient .float > :not(.toast):not(.sound-caption) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;

@@ -7,6 +7,7 @@ import { scenes, getScene } from './scenes/index.js';
 import { buildShow, createRunner, actAt } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
+import { soundWord, createCaptionLine } from './captions.js';
 import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
 import { createLife } from './life.js';
@@ -96,7 +97,7 @@ let lifeCount = 0;
 function makeLife() {
   lifeCount += 1;
   const made = createLife(scene.life || [], { seed: (Date.now() ^ (lifeCount * 0x9e3779b1)) >>> 0, calm: reducedMotion });
-  made.onStart = (e) => { if (e.def.sound) sound.life?.(e.def.sound); };
+  made.onStart = (e) => { if (e.def.sound) { sound.life?.(e.def.sound); caption(e.def.sound); } };
   return made;
 }
 let life = makeLife();
@@ -224,6 +225,30 @@ engine.onTick = (now, dt) => {
 
 // The engine reports what it draws; each report becomes a sound at once,
 // so the boom lands on the same frame as the burst.
+// Sound captions (C key, remembered): words for the sounds, for people who cannot hear them.
+const CAPTIONS_KEY = 'boomvoyage.captions';
+let captionsOn = stored(CAPTIONS_KEY) === '1';
+const captionLine = createCaptionLine();
+let captionTimer = 0;
+function caption(kind, e) {
+  if (!captionsOn) return;
+  captionLine.add(soundWord(kind, e), performance.now());
+  renderCaption();
+}
+function renderCaption() {
+  clearTimeout(captionTimer);
+  const text = captionsOn ? captionLine.text(performance.now()) : '';
+  $('soundCaption').textContent = text ? `[ ${text} ]` : '';
+  if (text) captionTimer = setTimeout(renderCaption, 300);
+}
+function setCaptions(on) {
+  captionsOn = on;
+  store(CAPTIONS_KEY, on ? '1' : '0');
+  renderCaption();
+  toast(on ? 'Sound captions on' : 'Sound captions off');
+}
+for (const kind of ['launch', 'burst', 'crackle', 'pop', 'waterfall']) engine.on(kind, (e) => caption(kind, e));
+
 engine.on('launch', (e) => sound.launch({ pan: engine.pan(e.x), dur: e.dur, whistle: e.whistle }));
 engine.on('burst', (e) => sound.boom({ pan: engine.pan(e.x), size: e.size, type: e.type }));
 engine.on('crackle', (e) => sound.crackle({ pan: engine.pan(e.x), delay: e.delay, dur: e.dur, level: e.level }));
@@ -386,6 +411,7 @@ function beginSail(target) {
   $('sailStop').textContent = target.midnight ? 'New Year\u2019s Eve' : stopLabel(sceneIds(), next.id);
   $('sailTo').textContent = target.midnight ? `Midnight in ${next.name}` : sailCaption(next.name);
   sound.life('travel', { now: true });
+  caption('travel');
   if (!target.midnight) sayNextStop(next.id);   // the picture says "Sailing to ...": the voice says the same
 }
 
@@ -547,7 +573,7 @@ function toast(text, ms = 2400) {
 }
 
 // Shown by the ? key. Keep in step with the keydown handler below and the README "Keys:" line.
-const KEY_HELP = 'Keys: Space show · M mute · P postcard · V voyage · F fullscreen · A ambient · Esc back · ? this help';
+const KEY_HELP = 'Keys: Space show · M mute · C sound captions · P postcard · V voyage · F fullscreen · A ambient · Esc back · ? this help';
 
 async function copyText(text) {
   try {
@@ -1046,6 +1072,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (key === 'm') toggleMute();
   else if (key === 'f') toggleFullscreen();
+  else if (key === 'c') setCaptions(!captionsOn);
   else if (key === 'p' && !ambient) savePostcard();
   else if (key === 'v') setVoyage(!voyage);
   else if (key === 'a') setAmbient(!ambient, { hint: true });

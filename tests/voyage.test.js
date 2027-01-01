@@ -217,3 +217,16 @@ test('the station voice switch is always shown, also on a phone', () => {
   assert.ok(!/voyage-on/.test(css));
   assert.match(css, /#voiceBtn \{ grid-column: 3; grid-row: 2; \}/);
 });
+
+import { sunOrder } from '../js/voyage.js';
+
+test('?sun=1: the voyage goes east to west, in the order midnight travels', () => {
+  const winter = Date.UTC(2027, 0, 2, 12);
+  assert.deepEqual(sunOrder(scenes, winter), ['sydney', 'tokyo', 'hongkong', 'dubai', 'paris', 'london', 'newyork']);
+  // It holds in the northern summer too (Paris +2, London +1, New York -4; Sydney +10).
+  assert.deepEqual(sunOrder(scenes, Date.UTC(2027, 6, 1, 12)), ['sydney', 'tokyo', 'hongkong', 'dubai', 'paris', 'london', 'newyork']);
+});
+
+test('sunOrder puts a place with no time zone last and keeps ties in order', () => {
+  assert.deepEqual(sunOrder([{ id: 'x' }, { id: 'a', timeZone: 'Europe/London' }, { id: 'b', timeZone: 'Europe/Dublin' }], Date.UTC(2027, 0, 2)), ['a', 'b', 'x']);
+});

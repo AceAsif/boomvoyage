@@ -229,6 +229,9 @@ body.ambient .hold-ring { display: none; }
 .scene-menu li.support:hover { background: none; }
 .scene-menu li.support a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .scene-menu li.support a:hover, .scene-menu li.support a:focus-visible { color: var(--ember); }
+.scene-menu li.support .link-btn { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.scene-menu li.support .link-btn:hover, .scene-menu li.support .link-btn:focus-visible { color: var(--ember); outline: none; }
+.scene-menu li[hidden] { display: none; }
 
 /* Show title: appears for a few seconds when a show begins */
 .show-title {

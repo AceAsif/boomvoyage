@@ -268,8 +268,11 @@ and the BoomVoyage name.
 ### Install as an app
 
 BoomVoyage can sit on a phone's home screen and open full-screen, without
-the browser's bars. There is no install button in the page; the browser
-already has one.
+the browser's bars. In browsers that can install it by themselves (Chrome
+and Edge, on Android and on computers), the place menu shows a quiet
+"Install BoomVoyage as an app" line at its foot; it asks the browser's own
+install question. It is gone once the app is installed. Safari has no such
+line (it does not allow one); use its Share menu as below.
 
 - **Android (Chrome):** open the site, tap the menu (three dots), then
   "Add to Home screen" and "Install" (older versions say "Install app").

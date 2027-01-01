@@ -510,6 +510,18 @@ function buildMenu() {
   soon.setAttribute('aria-disabled', 'true');
   soon.textContent = 'More places are on the way';
   menu.append(soon);
+  const install = document.createElement('li');
+  install.id = 'installItem';
+  install.className = 'support';
+  install.setAttribute('role', 'note');
+  install.hidden = true;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'link-btn';
+  btn.textContent = 'Install BoomVoyage as an app';
+  btn.addEventListener('click', installApp);
+  install.append(btn);
+  menu.append(install);
   if (SUPPORT_URL) {
     const support = document.createElement('li');
     support.className = 'support';
@@ -522,6 +534,25 @@ function buildMenu() {
     support.append(a);
     menu.append(support);
   }
+}
+
+// "Install app": browsers that can install the page (Chrome, Edge on Android
+// and computers) say so with beforeinstallprompt; then the place menu gets an
+// install line. Others (Safari) never show it: their Share menu does it.
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();       // no browser bar of its own: our quiet line instead
+  installPrompt = e;
+  $('installItem').hidden = false;
+});
+window.addEventListener('appinstalled', () => { installPrompt = null; $('installItem').hidden = true; });
+async function installApp() {
+  if (!installPrompt) return;
+  const e = installPrompt;
+  installPrompt = null;     // a prompt can be used once
+  $('installItem').hidden = true;
+  closeMenu();
+  try { await e.prompt(); } catch { /* the browser said no */ }
 }
 
 function openMenu() {

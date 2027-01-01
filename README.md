@@ -59,6 +59,9 @@ The sky is yours between and during the shows, with a finger or a mouse.
 - **Press and drag:** you draw a path, and a fan of comets follows it. They
   lean the way you are drawing.
 - Two fingers can play at the same time.
+- **A game controller** works too: `A` sends up a shell, `B` a big shell,
+  `X` and `Y` a shell on the left or right, and `Start` launches a show.
+  Plug it in (or pair it) and press a button. The same limits apply.
 - On a phone the page does not scroll or zoom while your finger is on the
   sky. The buttons work as always.
 - It never changes a show: these fireworks have their own random numbers,

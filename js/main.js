@@ -17,6 +17,7 @@ import { VOICE_DELAY, voiceFile, initialVoice, loadVoice, saveVoice, shouldLoadV
 import { createTeleport, shouldTeleport, teleportClip, menuClips, teleportWait } from './teleport.js';
 import { nextStop, stopLabel, sailCaption, initialVoyage, loadVoyage, saveVoyage, shouldPrepare, shouldSail, lifeRemaining, sailAt, sailLength } from './voyage.js';
 import { HOLD_MS, RING_DELAY_MS, MAX_PRESSES, LIMITS, startPress, pressMove, pressTick, pressUp, createTrail, cometFor, tapShell, bigShell, createBucket, paceFor, hasRoom, createRandom } from './touch.js';
+import { padActions } from './gamepad.js';
 import { createSchedule, isDue, restart, remainingMs, progress, formatCountdown } from './schedule.js';
 
 const SCENE_KEY = 'boomvoyage.scene';
@@ -212,6 +213,7 @@ engine.onTick = (now, dt) => {
   life.tick(dt, lifeRemaining(remaining, !!sailTarget(), reducedMotion), started && !current && !engine.busy);
   voyageTick(dt, remaining);
   if (snapWatch) snapWatch();
+  if (padsOn) readPads();
   if (!current) { showAct(null); return; }
   const elapsed = (Date.now() - current.startedAt) / 1000;
   for (const cue of current.runner.due(elapsed)) engine.fire(cue);
@@ -996,6 +998,26 @@ canvas.addEventListener('pointerup', (e) => {
 canvas.addEventListener('pointercancel', (e) => endPress(e.pointerId));
 // A long press must not open the browser's own menu over the sky.
 canvas.addEventListener('contextmenu', (e) => { if (started) e.preventDefault(); });
+
+// A game controller: A a shell, B a big one, X / Y a shell left / right,
+// Start a show (js/gamepad.js). Read once a frame, only while one is plugged in.
+let padsOn = false;
+const padsDown = new Map();   // controller index -> the buttons that were down
+window.addEventListener('gamepadconnected', () => { padsOn = true; });
+function readPads() {
+  if (!started || ambient) return;
+  for (const p of navigator.getGamepads ? navigator.getGamepads() : []) {
+    if (!p) continue;
+    if (!padsDown.has(p.index)) padsDown.set(p.index, new Set());
+    for (const act of padActions(p.buttons, padsDown.get(p.index))) {
+      if (act === 'launch') { launch(); continue; }
+      const w = innerWidth, top = engine.view.hz;   // somewhere in the upper sky
+      const x = act === 'left' ? w * (0.1 + skyRand() * 0.3) : act === 'right' ? w * (0.6 + skyRand() * 0.3) : w * (0.2 + skyRand() * 0.6);
+      fireShell(x, top * (0.15 + skyRand() * 0.35), act === 'big');
+      wake();
+    }
+  }
+}
 
 $('launchBtn').addEventListener('click', () => {
   launch();

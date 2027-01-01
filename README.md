@@ -184,6 +184,7 @@ Add these to the address of the page (after a `?`, joined with `&`).
 | `ambient` | `?ambient=1` | Starts in ambient (TV) mode. Also works with `true`, `yes`, `on`. Use `0` for off. |
 | `voyage` | `?voyage=1` | Starts with voyage mode on (see "Voyage mode" below). `?voyage=0` starts with it off. Without it, your last choice is used. |
 | `voice` | `?voice=0` | Starts with the station voice of voyage mode off. `?voice=1` starts with it on. Without it, your last choice is used (on at first). |
+| `sleep` | `?ambient=1&sleep=60` | Sleep timer: after this many minutes of ambient mode (1 to 720) the page rests. No more shows, no sound, a black screen, and the screen is no longer kept awake. A tap or a key wakes it with a show. |
 | `debug` | `?debug=1` | Shows a small frame-rate meter (see "Check the speed" below). It also says "new year mode: on" or "off", and when the mode starts and ends. |
 | `clock` | `?clock=2026-12-31T12:00:00Z` | For testing New Year's Eve mode: the page pretends it is this moment. It must be a full date and time with `Z` or an offset such as `+11:00`. It changes nothing else, and anything it cannot read is ignored. |
 

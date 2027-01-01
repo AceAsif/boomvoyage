@@ -9,6 +9,7 @@ import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
 import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
+import { sleepMinutes } from './sleep.js';
 import { createLife } from './life.js';
 import { slideTo, toggleSound, toPercent, VOLUME_STEP } from './volume.js';
 import { drawPostcard, postcardCaption, postcardFileName, postcardRoute, postcardLayout, createMomentPicker } from './postcard.js';
@@ -725,8 +726,40 @@ async function savePostcard() {
 
 // Keep the screen awake only while ambient mode is on and the show has started.
 function syncScreenLock() {
-  if (ambient && started) screenLock.request();
+  if (ambient && started && !asleep) screenLock.request();
   else screenLock.release();
+  syncSleepTimer();
+}
+
+// ?sleep=30: after 30 minutes of ambient mode the page rests: no shows, no
+// drawing, no sound, and the screen may turn off. A tap or a key wakes it.
+const sleepAfter = sleepMinutes(location.search);
+let asleep = false;
+let sleepTimer = 0;
+function syncSleepTimer() {
+  const want = sleepAfter && ambient && started && !asleep;
+  if (want && !sleepTimer) sleepTimer = setTimeout(fallAsleep, sleepAfter * 60000);
+  if (!want) { clearTimeout(sleepTimer); sleepTimer = 0; }
+}
+function fallAsleep() {
+  sleepTimer = 0;
+  asleep = true;
+  current = null;
+  schedule = null;
+  engine.running = false;
+  sound.suspend();
+  screenLock.release();
+  document.body.classList.add('asleep');
+}
+function wakeUp() {
+  if (!asleep) return false;
+  asleep = false;
+  document.body.classList.remove('asleep');
+  engine.start();
+  sound.resume();
+  launch();
+  syncScreenLock();
+  return true;
 }
 
 function setAmbient(on, { hint = false } = {}) {
@@ -869,7 +902,7 @@ $('startBtn').addEventListener('click', begin);
 setInterval(() => { refreshNewYear(); alignWithMidnight(); checkSchedule(); updateClock(); }, 250);
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) sound.suspend(); else if (started) sound.resume();
+  if (document.hidden) sound.suspend(); else if (started && !asleep) sound.resume();
   if (!document.hidden) screenLock.refresh(); // the browser lets go of the lock while the tab is hidden
   checkSchedule();
   updateClock();
@@ -945,6 +978,7 @@ function endPress(id) {
   try { canvas.releasePointerCapture(id); } catch { /* not captured */ }
 }
 
+$('asleepNote').addEventListener('pointerdown', wakeUp);   // it covers everything, so a tap only wakes
 canvas.addEventListener('pointerdown', (e) => {
   if (!started) return;
   if (ambient) { setAmbient(false); return; } // a tap leaves ambient mode; it does not fire a shell
@@ -1032,6 +1066,7 @@ document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   wake();
   if (e.repeat) return; // a held key acts once: a held Space must not start show after show
+  if (wakeUp()) return;
   if (e.key === 'Escape') { closeLinkBox(); closeMenu(); closeVolume(); if (e.target === $('volume')) $('muteBtn').focus(); setAmbient(false); return; }
   if (e.target.closest && e.target.closest('input, textarea')) return; // typing or selecting: keys are not shortcuts
   if (!started) return; // Enter / Space on the start button are handled by the browser

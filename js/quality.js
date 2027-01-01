@@ -48,3 +48,11 @@ export function createGovernor({
     },
   };
 }
+
+// Battery saver (B key, ?battery=1): draw at most `fps` frames a second.
+// A frame is due when enough time has passed since the last drawn one; the
+// 2 ms slack keeps a 60 Hz screen at every other frame (30 fps), not fewer.
+export const BATTERY_FPS = 30;
+export function frameDue(sinceLastMs, fps) {
+  return !(fps > 0) || sinceLastMs >= 1000 / fps - 2;
+}

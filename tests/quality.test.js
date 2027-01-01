@@ -96,3 +96,31 @@ test('it never goes back up', () => {
   run(g, 6.9, 60);
   assert.equal(g.level, low);
 });
+
+import { frameDue, BATTERY_FPS } from '../js/quality.js';
+
+// Draws at `hz` for one second with the cap and counts the frames drawn.
+function drawn(hz, fps) {
+  let last = 0, count = 0;
+  for (let i = 1; i <= hz; i++) {
+    const now = (i * 1000) / hz;
+    if (frameDue(now - last, fps)) { count += 1; last = now; }
+  }
+  return count;
+}
+
+test('battery saver: about 30 frames a second on 60, 120 and 144 Hz screens', () => {
+  assert.equal(drawn(60, BATTERY_FPS), 30);
+  assert.equal(drawn(120, BATTERY_FPS), 30);
+  const at144 = drawn(144, BATTERY_FPS);
+  assert.ok(at144 >= 28 && at144 <= 36, `${at144}`);
+});
+
+test('battery saver off: every frame is drawn', () => {
+  assert.equal(drawn(60, 0), 60);
+  assert.equal(drawn(144, 0), 144);
+});
+
+test('a screen slower than the cap is never slowed more', () => {
+  assert.equal(drawn(24, BATTERY_FPS), 24);
+});

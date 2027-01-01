@@ -9,6 +9,7 @@ import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
 import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
+import { BATTERY_FPS } from './quality.js';
 import { createLife } from './life.js';
 import { slideTo, toggleSound, toPercent, VOLUME_STEP } from './volume.js';
 import { drawPostcard, postcardCaption, postcardFileName, postcardRoute, postcardLayout, createMomentPicker } from './postcard.js';
@@ -547,7 +548,7 @@ function toast(text, ms = 2400) {
 }
 
 // Shown by the ? key. Keep in step with the keydown handler below and the README "Keys:" line.
-const KEY_HELP = 'Keys: Space show · M mute · P postcard · V voyage · F fullscreen · A ambient · Esc back · ? this help';
+const KEY_HELP = 'Keys: Space show · M mute · P postcard · V voyage · F fullscreen · A ambient · B battery saver · Esc back · ? this help';
 
 async function copyText(text) {
   try {
@@ -745,6 +746,15 @@ function setAmbient(on, { hint = false } = {}) {
     wake();
   }
 }
+
+// Battery saver (B key or ?battery=1, remembered): at most 30 frames a second.
+const BATTERY_KEY = 'boomvoyage.battery';
+function setBattery(on) {
+  engine.fpsCap = on ? BATTERY_FPS : 0;
+  store(BATTERY_KEY, on ? '1' : '0');
+  toast(on ? 'Battery saver on · 30 frames a second' : 'Battery saver off');
+}
+if (new URLSearchParams(location.search).get('battery') === '1' || stored(BATTERY_KEY) === '1') engine.fpsCap = BATTERY_FPS;
 
 // ---------- fullscreen ----------
 
@@ -1046,6 +1056,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (key === 'm') toggleMute();
   else if (key === 'f') toggleFullscreen();
+  else if (key === 'b') setBattery(!engine.fpsCap);
   else if (key === 'p' && !ambient) savePostcard();
   else if (key === 'v') setVoyage(!voyage);
   else if (key === 'a') setAmbient(!ambient, { hint: true });

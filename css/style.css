@@ -231,6 +231,21 @@ body.ambient .hold-ring { display: none; }
 .scene-menu li.support a:hover, .scene-menu li.support a:focus-visible { color: var(--ember); }
 
 /* Show title: appears for a few seconds when a show begins */
+/* ?greet=: one line from a fixed list, high in the sky, under the fireworks' light. */
+.greeting {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 18vh;
+  text-align: center;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(26px, 5vw, 56px);
+  color: #ffe6b8;
+  text-shadow: 0 0 18px rgba(255, 190, 110, 0.55), 0 2px 24px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+
 .show-title {
   align-self: center;
   margin-bottom: auto;

@@ -3,7 +3,7 @@
 // the scene config passed to setScene().
 
 import { Particles } from './particles.js';
-import { createGovernor } from './quality.js';
+import { createGovernor, frameDue } from './quality.js';
 import { drawLife, drawLandWithLife } from './life.js';
 
 const NO_LIFE = [];
@@ -93,6 +93,7 @@ export class Engine {
     // Makes the fireworks layer smaller if (and only if) this browser cannot
     // keep up with it at full size. See quality.js.
     this.governor = createGovernor();
+    this.fpsCap = 0;            // battery saver: at most this many frames a second (0 = no cap)
     this.fxScale = 1;
     this.frame = this.frame.bind(this);
   }
@@ -383,6 +384,7 @@ export class Engine {
 
   frame(now) {
     if (!this.running) return;
+    if (!frameDue(now - this.last, this.fpsCap)) { requestAnimationFrame(this.frame); return; }
     // Clamp the step: after a background pause we continue, we do not jump.
     if (this.stats) this.stats.push(now - this.last);
     if (this.governor) {

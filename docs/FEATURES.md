@@ -76,7 +76,8 @@ None.
 
 ## Nice to have
 
-- Nothing noted yet.
+- Greeting (`?greet=`) also on postcards.
+- Synced screens (`?sync=1`) could join a show already under way instead of waiting for the next beat.
 
 ## Improvements needed (bugs, audit findings, tech debt)
 

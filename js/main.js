@@ -4,7 +4,7 @@
 
 import { Engine } from './engine.js';
 import { scenes, getScene } from './scenes/index.js';
-import { buildShow, createRunner, actAt } from './show.js';
+import { buildShow, createRunner, actAt, SAFE_COLORS } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
 import { createScreenLock } from './wakelock.js';
@@ -102,7 +102,9 @@ function makeLife() {
 let life = makeLife();
 engine.lifeActive = () => life.active;
 
-const tapColors = () => scene.show.palettes.flatMap((p) => p.colors);
+// ?palette=safe: colours for colour-blind eyes, in the shows and in your own shells.
+const safeColors = new URLSearchParams(location.search).get('palette') === 'safe' ? SAFE_COLORS : null;
+const tapColors = () => safeColors || scene.show.palettes.flatMap((p) => p.colors);
 const intervalMs = () => scene.show.intervalSeconds * 1000;
 
 // ---------- shows ----------
@@ -117,7 +119,7 @@ function startShow(now = Date.now(), { midnight = null } = {}) {
   const shared = pendingShared;
   pendingShared = null;
   const seed = shared ? shared.seed : (now ^ (showCount * 2654435761)) >>> 0;
-  const show = buildShow(scene.show, seed, { calm: reducedMotion, avoid: lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
+  const show = buildShow(scene.show, seed, { calm: reducedMotion, colors: safeColors, avoid: lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
   lastTitle = show.title;
   lastShow = { scene: scene.id, seed: show.seed, theme: show.themeId, grand: !!midnight || !!shared?.grand };
   current = { runner: createRunner(show), startedAt: now };

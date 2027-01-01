@@ -76,7 +76,9 @@ None.
 
 ## Nice to have
 
-- Nothing noted yet.
+- A "reset" for my stats.
+- Battery saver on by itself when the battery is low (where the browser tells).
+- Work out the follow-the-sun order again after a summer-time change.
 
 ## Improvements needed (bugs, audit findings, tech debt)
 

@@ -202,3 +202,20 @@ test('adding the timeline did not change any cue (same show as before for a seed
   assert.equal(s.cues.length, buildShow(cfg, 42).cues.length);
   assert.equal(s.duration, s.timeline[s.timeline.length - 1].end + 4.5);
 });
+
+import { SAFE_COLORS } from '../js/show.js';
+
+test('?palette=safe: only the safe colours, same timing and acts for the same seed', () => {
+  const key = (c) => c.join(',');
+  const safe = new Set(SAFE_COLORS.map(key));
+  for (let seed = 1; seed <= 5; seed++) {
+    const normal = buildShow(cfg, seed);
+    const s = buildShow(cfg, seed, { colors: SAFE_COLORS });
+    assert.deepEqual(s.cues.map((c) => c.t), normal.cues.map((c) => c.t));
+    assert.deepEqual(s.acts, normal.acts);
+    for (const c of s.cues) {
+      if (c.color) assert.ok(safe.has(key(c.color)), `${seed}: ${c.color}`);
+      if (c.color2) assert.ok(safe.has(key(c.color2)), `${seed}: ${c.color2}`);
+    }
+  }
+});

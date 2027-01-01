@@ -455,6 +455,11 @@ export function actAt(show, elapsed) {
 
 // ---------- builder ----------
 
+// ?palette=safe: colours that people with the common kinds of colour blindness
+// can tell apart (after the Okabe-Ito set, made brighter for a night sky).
+// No red next to green: orange, sky blue, yellow, pink-purple, blue-green, white.
+export const SAFE_COLORS = [[255, 176, 0], [86, 180, 233], [240, 228, 66], [214, 130, 180], [0, 200, 150], [255, 255, 255]];
+
 // Optional flavour a scene can put in cfg: acts (which middle acts may be
 // picked), opening, signature, finaleTypes, actLabels.
 // cfg: the `show` object of a scene. opts.calm: gentler show (reduced motion).
@@ -462,6 +467,7 @@ export function actAt(show, elapsed) {
 // opts.theme: a palette id (see slugify) to use instead of the random pick. The
 // random numbers are used in the same way either way, so the same seed and
 // the same theme always give exactly the same show (this is what share links use).
+// opts.colors: a colour list used instead of the theme's (the theme's name stays).
 // opts.grand: the New Year's midnight show: one more act, a finale twice as
 // long with bigger shells, and a second wave of gold at the very end.
 export function buildShow(cfg, seed, opts = {}) {
@@ -471,6 +477,7 @@ export function buildShow(cfg, seed, opts = {}) {
   const picked = pick(r, palettes);
   const forced = opts.theme ? cfg.palettes.find((p) => slugify(p.name) === opts.theme) : null;
   const theme = forced || picked;
+  const colors = opts.colors || theme.colors;
   const cues = [];
   const calm = !!opts.calm;
 
@@ -479,7 +486,7 @@ export function buildShow(cfg, seed, opts = {}) {
     grand: !!opts.grand,
     features: cfg.features || {},
     finaleTypes: cfg.finaleTypes,
-    col: (i) => (i === undefined ? pick(r, theme.colors) : theme.colors[i % theme.colors.length]),
+    col: (i) => (i === undefined ? pick(r, colors) : colors[i % colors.length]),
     shell(t, x, h, type, o = {}) {
       if (calm && type === 'strobe') type = 'chrys';   // no flicker
       if (calm && type === 'salute') type = 'peony';   // no white flash

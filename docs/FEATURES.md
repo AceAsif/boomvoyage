@@ -15,12 +15,15 @@ the build tracker and the audits. Plan item numbers refer to the January 2027 fe
 | #18 | Audit fixes: voice switch, held Space, same-city sail, grand midnight links, early Copy link | - | 2026-12-25 |
 | #19 | Show all keys when ? is pressed | 14 | 2027-01-01 |
 
-## Built, PR open (0)
+## Built, PR open (1)
 
-None.
+Built and tested, waiting for review. Nothing here is merged.
 
+| PR | Feature | Plan item | Opened |
+|---|---|---|---|
+| #27 | Sleep timer for ambient mode (?sleep=minutes) | 39 | 2027-01-02 |
 
-## Remaining planned (49)
+## Remaining planned (48)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -61,7 +64,6 @@ None.
 | 36 | Colour-blind palette | Colours that are easy for colour-blind people | S | - |
 | 37 | Real stars | The real night sky for each city (calculated) | M | - |
 | 38 | Landmark light show | Light projections on landmarks between shows | M | - |
-| 39 | Sleep timer | Ambient mode stops after a set time | S | - |
 | 40 | Battery saver | Caps at 30 frames a second | S | - |
 | 41 | Install button | An "Install app" button | S | - |
 | 42 | Embed code | An iframe snippet for other sites | S | - |

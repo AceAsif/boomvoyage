@@ -66,3 +66,11 @@ export function buildShareLink(href, show) {
   if (show.grand) url.searchParams.set('grand', '1');
   return url.toString();
 }
+
+// The E key: an iframe snippet that puts this place on another website, in
+// ambient mode. The address is escaped for an HTML attribute.
+export function embedCode(href, sceneId) {
+  const url = buildShareLink(href, { scene: sceneId });
+  const src = `${url}&ambient=1`.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  return `<iframe src="${src}" width="800" height="450" style="border:0" allow="fullscreen; screen-wake-lock" loading="lazy" title="BoomVoyage fireworks"></iframe>`;
+}

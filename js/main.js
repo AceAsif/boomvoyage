@@ -6,7 +6,7 @@ import { Engine } from './engine.js';
 import { scenes, getScene } from './scenes/index.js';
 import { buildShow, createRunner, actAt } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
-import { parseLink, buildShareLink } from './link.js';
+import { parseLink, buildShareLink, embedCode } from './link.js';
 import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
 import { createLife } from './life.js';
@@ -547,7 +547,7 @@ function toast(text, ms = 2400) {
 }
 
 // Shown by the ? key. Keep in step with the keydown handler below and the README "Keys:" line.
-const KEY_HELP = 'Keys: Space show · M mute · P postcard · V voyage · F fullscreen · A ambient · Esc back · ? this help';
+const KEY_HELP = 'Keys: Space show · M mute · P postcard · V voyage · F fullscreen · A ambient · E embed code · Esc back · ? this help';
 
 async function copyText(text) {
   try {
@@ -588,6 +588,13 @@ async function shareLink() {
   const url = buildShareLink(location.href, lastShow ?? { scene: scene.id });   // before the first show: just the place
   if (await copyText(url)) toast('Link copied');
   else showLinkBox(url);
+}
+
+// The E key: copy an iframe snippet for another website.
+async function shareEmbed() {
+  const code = embedCode(location.href, scene.id);
+  if (await copyText(code)) toast('Embed code copied');
+  else showLinkBox(code);
 }
 
 // ---------- postcard ----------
@@ -1046,6 +1053,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (key === 'm') toggleMute();
   else if (key === 'f') toggleFullscreen();
+  else if (key === 'e' && !ambient) shareEmbed();
   else if (key === 'p' && !ambient) savePostcard();
   else if (key === 'v') setVoyage(!voyage);
   else if (key === 'a') setAmbient(!ambient, { hint: true });

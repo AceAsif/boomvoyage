@@ -101,3 +101,11 @@ test('before the first show, Copy link copies a plain ?scene= link', () => {
   assert.ok(!/if \(!lastShow\) return/.test(share), 'Copy link is silent before the first show');
   assert.match(share, /lastShow \?\? \{ scene: scene\.id \}/);
 });
+
+import { embedCode } from '../js/link.js';
+
+test('embedCode: an iframe for the place, in ambient mode, safely escaped', () => {
+  const code = embedCode('https://aceasif.github.io/boomvoyage/?seed=4#x', 'paris');
+  assert.equal(code, '<iframe src="https://aceasif.github.io/boomvoyage/?scene=paris&amp;ambient=1" width="800" height="450" style="border:0" allow="fullscreen; screen-wake-lock" loading="lazy" title="BoomVoyage fireworks"></iframe>');
+  assert.doesNotMatch(embedCode('https://x.test/a"b/', 'tokyo'), /a"b/);
+});

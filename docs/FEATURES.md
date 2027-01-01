@@ -15,12 +15,15 @@ the build tracker and the audits. Plan item numbers refer to the January 2027 fe
 | #18 | Audit fixes: voice switch, held Space, same-city sail, grand midnight links, early Copy link | - | 2026-12-25 |
 | #19 | Show all keys when ? is pressed | 14 | 2027-01-01 |
 
-## Built, PR open (0)
+## Built, PR open (1)
 
-None.
+Built and tested, waiting for review. Nothing here is merged.
 
+| PR | Feature | Plan item | Opened |
+|---|---|---|---|
+| #23 | Sound captions for people who cannot hear the show (C key) | 13 | 2027-01-02 |
 
-## Remaining planned (49)
+## Remaining planned (48)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -36,7 +39,6 @@ None.
 | 10 | Moon phase | The real moon phase drawn for tonight (calculated offline) | S | - |
 | 11 | Clock overlay | Ambient mode can show a large clock (a screensaver for TV) | S | - |
 | 12 | Auto quality | Lowers particle counts on slow phones from the frame-rate meter | S | - |
-| 13 | Sound captions | Optional captions for sounds ("crackle", "boom") for deaf users | S | - |
 | 15 | Show builder | Pick acts and colours yourself, then share the link | M | - |
 | 16 | Offline check | Make sure the installed app works fully offline (service worker) | S | - |
 | 17 | Generative music bed | A soft music loop made in code (no audio files) | M | Taste. Can be switched off |

@@ -15,12 +15,15 @@ the build tracker and the audits. Plan item numbers refer to the January 2027 fe
 | #18 | Audit fixes: voice switch, held Space, same-city sail, grand midnight links, early Copy link | - | 2026-12-25 |
 | #19 | Show all keys when ? is pressed | 14 | 2027-01-01 |
 
-## Built, PR open (0)
+## Built, PR open (1)
 
-None.
+Built and tested, waiting for review. Nothing here is merged.
 
+| PR | Feature | Plan item | Opened |
+|---|---|---|---|
+| #30 | My stats: shows seen per place in the menu | 30 | 2027-01-02 |
 
-## Remaining planned (49)
+## Remaining planned (48)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -52,7 +55,6 @@ None.
 | 27 | Countdown to a date | `?countdown=2027-06-01` with preset labels only | S | No free text (abuse) |
 | 28 | Finale replay | Slow-motion replay of the last finale | S | - |
 | 29 | Shell guide | A page naming each firework type, with a demo | S | - |
-| 30 | My stats | Shows watched per city (this browser) | S | - |
 | 31 | Follow the sun | Voyage in real midnight order | S | - |
 | 32 | Gamepad | Fire shells with a controller | S | - |
 | 33 | TV layout | Bigger controls for TVs | S | - |

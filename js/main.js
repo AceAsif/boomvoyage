@@ -15,7 +15,7 @@ import { drawPostcard, postcardCaption, postcardFileName, postcardRoute, postcar
 import { newYearState, newYearWindow, upcomingStop, showTimeNearMidnight, mayStartShow, isMidnightShow, midnightLabel, newYearTitle, formatLongCountdown } from './newyear.js';
 import { VOICE_DELAY, voiceFile, initialVoice, loadVoice, saveVoice, shouldLoadVoice } from './voice.js';
 import { createTeleport, shouldTeleport, teleportClip, menuClips, teleportWait } from './teleport.js';
-import { nextStop, stopLabel, sailCaption, initialVoyage, loadVoyage, saveVoyage, shouldPrepare, shouldSail, lifeRemaining, sailAt, sailLength } from './voyage.js';
+import { sunOrder, nextStop, stopLabel, sailCaption, initialVoyage, loadVoyage, saveVoyage, shouldPrepare, shouldSail, lifeRemaining, sailAt, sailLength } from './voyage.js';
 import { HOLD_MS, RING_DELAY_MS, MAX_PRESSES, LIMITS, startPress, pressMove, pressTick, pressUp, createTrail, cometFor, tapShell, bigShell, createBucket, paceFor, hasRoom, createRandom } from './touch.js';
 import { createSchedule, isDue, restart, remainingMs, progress, formatCountdown } from './schedule.js';
 
@@ -322,7 +322,10 @@ function setVoice(on) {
 
 // ---------- voyage mode ----------
 
-const sceneIds = () => scenes.map((s) => s.id);
+// ?sun=1: the voyage follows midnight round the world. shortcut: the order is
+// worked out once at load, so a summer-time change during a visit is not seen; reload to update.
+const voyageIds = new URLSearchParams(location.search).get('sun') === '1' ? sunOrder(scenes, Date.now()) : scenes.map((s) => s.id);
+const sceneIds = () => voyageIds;
 
 function renderVoyage() {
   const btn = $('voyageBtn');

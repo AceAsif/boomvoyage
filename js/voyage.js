@@ -9,7 +9,19 @@
 // What never changes: the two-minute schedule and the countdown. And the
 // city never changes during a show.
 
+import { zoneOffsetMinutes } from './newyear.js';
+
 export const VOYAGE_KEY = 'boomvoyage.voyage';
+
+// ?sun=1, "follow the sun": the voyage goes in the order midnight really
+// travels, east to west (Sydney, Tokyo, ... New York). `cities` are
+// { id, timeZone }; a city with no time zone goes last. Ties keep their order.
+export function sunOrder(cities, now) {
+  const ahead = (c) => (c.timeZone ? zoneOffsetMinutes(c.timeZone, now) : -Infinity);
+  return cities.map((c, i) => ({ id: c.id, at: ahead(c), i }))
+    .sort((a, b) => b.at - a.at || a.i - b.i)
+    .map((c) => c.id);
+}
 
 // Seconds. `lead` is how long before the next show the sail begins;
 // `prepare` is how much earlier the next city starts being painted offscreen.

@@ -538,13 +538,16 @@ const menuOpen = () => !$('sceneMenu').hidden;
 // ---------- share link ----------
 
 let toastTimer = 0;
-function toast(text) {
+function toast(text, ms = 2400) {
   const el = $('toast');
   el.textContent = text;
   el.classList.add('is-on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('is-on'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('is-on'), ms);
 }
+
+// Shown by the ? key. Keep in step with the keydown handler below and the README "Keys:" line.
+const KEY_HELP = 'Keys: Space show · M mute · P postcard · V voyage · F fullscreen · A ambient · Esc back · ? this help';
 
 async function copyText(text) {
   try {
@@ -1046,6 +1049,7 @@ document.addEventListener('keydown', (e) => {
   else if (key === 'p' && !ambient) savePostcard();
   else if (key === 'v') setVoyage(!voyage);
   else if (key === 'a') setAmbient(!ambient, { hint: true });
+  else if (key === '?') toast(KEY_HELP, 6000);
   else if ((key === ' ' || key === 'enter') && !onControl) { e.preventDefault(); launch(); }
 });
 

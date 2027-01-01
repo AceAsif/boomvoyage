@@ -238,7 +238,8 @@ function caption(kind, e) {
 function renderCaption() {
   clearTimeout(captionTimer);
   const text = captionsOn ? captionLine.text(performance.now()) : '';
-  $('soundCaption').textContent = text ? `[ ${text} ]` : '';
+  const line = text ? `[ ${text} ]` : '';
+  if ($('soundCaption').textContent !== line) $('soundCaption').textContent = line;   // the finale sends dozens of sounds a second
   if (text) captionTimer = setTimeout(renderCaption, 300);
 }
 function setCaptions(on) {

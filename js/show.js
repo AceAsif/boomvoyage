@@ -464,6 +464,7 @@ export function actAt(show, elapsed) {
 // the same theme always give exactly the same show (this is what share links use).
 // opts.grand: the New Year's midnight show: one more act, a finale twice as
 // long with bigger shells, and a second wave of gold at the very end.
+// opts.short: ?length=short, one middle act and a shorter finale (the grand show stays grand).
 export function buildShow(cfg, seed, opts = {}) {
   const r = seededRandom(seed);
   let palettes = cfg.palettes;
@@ -510,13 +511,14 @@ export function buildShow(cfg, seed, opts = {}) {
   run('opening', () => open(c, t));
   // A scene may list its own acts; without a list the seven classic ones are used.
   const pool = cfg.acts ? cfg.acts.filter((key) => ALL_MOVEMENTS[key]) : Object.keys(MOVEMENTS);
-  const names = shuffle(r, pool).slice(0, (cfg.movements ?? 3) + (opts.grand ? 1 : 0));
+  const short = !!opts.short && !opts.grand;
+  const names = shuffle(r, pool).slice(0, short ? 1 : (cfg.movements ?? 3) + (opts.grand ? 1 : 0));
   for (const name of names) run(name, () => ALL_MOVEMENTS[name](c, t), 0.5);
   // The quiet middle: the waterfall, or the scene's own signature act.
   const signature = SIGNATURES[cfg.signature];
   if (c.features.waterfall) run('waterfall', () => waterfallAct(c, t), 0.3);
   else if (signature) run(cfg.signature, () => signature(c, t), 0.3);
-  run('finale', () => finale(c, t, (cfg.finaleSeconds ?? 8) * (opts.grand ? 2 : 1)));
+  run('finale', () => finale(c, t, (cfg.finaleSeconds ?? 8) * (opts.grand ? 2 : short ? 0.6 : 1)));
   timeline.forEach((act, i) => { act.index = i + 1; });
 
   cues.sort((a, b) => a.t - b.t);

@@ -46,6 +46,7 @@ let scene = getScene(linkScene ?? stored(SCENE_KEY));
 let pendingShared = link.seed !== null && (!link.scene || linkScene)
   ? { seed: link.seed, theme: link.theme, grand: link.grand }
   : null;
+const shortShows = new URLSearchParams(location.search).get('length') === 'short';   // ?length=short
 let lastShow = null;     // what "Copy link" shares: { scene, seed, theme, grand }
 let ambient = link.ambient; // ambient (TV) mode: only the show on screen
 // Voyage mode: sail to the next city after each show (see js/voyage.js).
@@ -117,7 +118,7 @@ function startShow(now = Date.now(), { midnight = null } = {}) {
   const shared = pendingShared;
   pendingShared = null;
   const seed = shared ? shared.seed : (now ^ (showCount * 2654435761)) >>> 0;
-  const show = buildShow(scene.show, seed, { calm: reducedMotion, avoid: lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
+  const show = buildShow(scene.show, seed, { calm: reducedMotion, short: shortShows, avoid: lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
   lastTitle = show.title;
   lastShow = { scene: scene.id, seed: show.seed, theme: show.themeId, grand: !!midnight || !!shared?.grand };
   current = { runner: createRunner(show), startedAt: now };
@@ -585,7 +586,8 @@ function closeLinkBox() {
 }
 
 async function shareLink() {
-  const url = buildShareLink(location.href, lastShow ?? { scene: scene.id });   // before the first show: just the place
+  let url = buildShareLink(location.href, lastShow ?? { scene: scene.id });   // before the first show: just the place
+  if (shortShows) url += '&length=short';   // the same seed is another show when short
   if (await copyText(url)) toast('Link copied');
   else showLinkBox(url);
 }

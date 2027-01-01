@@ -202,3 +202,18 @@ test('adding the timeline did not change any cue (same show as before for a seed
   assert.equal(s.cues.length, buildShow(cfg, 42).cues.length);
   assert.equal(s.duration, s.timeline[s.timeline.length - 1].end + 4.5);
 });
+
+test('?length=short: one middle act, a shorter show, still a finale', () => {
+  for (let seed = 1; seed <= 10; seed++) {
+    const full = buildShow(cfg, seed);
+    const short = buildShow(cfg, seed, { short: true });
+    assert.equal(short.acts.length, 1);
+    assert.ok(short.duration < full.duration * 0.75, `${short.duration} vs ${full.duration}`);
+    assert.equal(short.timeline.at(-1).key, 'finale');
+    assert.deepEqual(buildShow(cfg, seed, { short: true }), short);   // still the same show for the same seed
+  }
+});
+
+test('?length=short never shortens the New Year midnight show', () => {
+  assert.deepEqual(buildShow(cfg, 7, { grand: true, short: true }), buildShow(cfg, 7, { grand: true }));
+});

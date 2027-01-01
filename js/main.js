@@ -17,7 +17,7 @@ import { VOICE_DELAY, voiceFile, initialVoice, loadVoice, saveVoice, shouldLoadV
 import { createTeleport, shouldTeleport, teleportClip, menuClips, teleportWait } from './teleport.js';
 import { nextStop, stopLabel, sailCaption, initialVoyage, loadVoyage, saveVoyage, shouldPrepare, shouldSail, lifeRemaining, sailAt, sailLength } from './voyage.js';
 import { HOLD_MS, RING_DELAY_MS, MAX_PRESSES, LIMITS, startPress, pressMove, pressTick, pressUp, createTrail, cometFor, tapShell, bigShell, createBucket, paceFor, hasRoom, createRandom } from './touch.js';
-import { createSchedule, isDue, restart, remainingMs, progress, formatCountdown } from './schedule.js';
+import { createSchedule, isDue, restart, remainingMs, progress, formatCountdown, nextSlot, slotStart, slotSeed } from './schedule.js';
 
 const SCENE_KEY = 'boomvoyage.scene';
 const IDLE_MS = 6000;
@@ -46,6 +46,8 @@ let scene = getScene(linkScene ?? stored(SCENE_KEY));
 let pendingShared = link.seed !== null && (!link.scene || linkScene)
   ? { seed: link.seed, theme: link.theme, grand: link.grand }
   : null;
+// ?sync=1: shows on the wall clock's beat with a seed from the beat, so screens with the same link play together.
+const sync = new URLSearchParams(location.search).get('sync') === '1';
 let lastShow = null;     // what "Copy link" shares: { scene, seed, theme, grand }
 let ambient = link.ambient; // ambient (TV) mode: only the show on screen
 // Voyage mode: sail to the next city after each show (see js/voyage.js).
@@ -116,14 +118,17 @@ function startShow(now = Date.now(), { midnight = null } = {}) {
   showCount += 1;
   const shared = pendingShared;
   pendingShared = null;
-  const seed = shared ? shared.seed : (now ^ (showCount * 2654435761)) >>> 0;
-  const show = buildShow(scene.show, seed, { calm: reducedMotion, avoid: lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
+  const slot = sync && !shared && !midnight ? slotStart(now, intervalMs()) : null;
+  const seed = shared ? shared.seed : slot !== null ? slotSeed(slot, intervalMs()) : (now ^ (showCount * 2654435761)) >>> 0;
+  // A synced show must not depend on what this screen played before.
+  const show = buildShow(scene.show, seed, { calm: reducedMotion, avoid: slot !== null ? null : lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
   lastTitle = show.title;
   lastShow = { scene: scene.id, seed: show.seed, theme: show.themeId, grand: !!midnight || !!shared?.grand };
-  current = { runner: createRunner(show), startedAt: now };
+  current = { runner: createRunner(show), startedAt: slot ?? now };
   sound.hushLife();     // life sounds fade away as the show begins
   sound.hushVoice();    // and so does the station voice, if a show was started in the middle of a sail
   schedule = restart(schedule ?? createSchedule(intervalMs(), now), now);
+  if (sync) schedule.nextAt = nextSlot(now, intervalMs());
   refreshNewYear();
   alignWithMidnight();
   announce(show.title, midnight);
@@ -585,7 +590,8 @@ function closeLinkBox() {
 }
 
 async function shareLink() {
-  const url = buildShareLink(location.href, lastShow ?? { scene: scene.id });   // before the first show: just the place
+  let url = buildShareLink(location.href, lastShow ?? { scene: scene.id });   // before the first show: just the place
+  if (sync) url = `${buildShareLink(location.href, { scene: scene.id })}&sync=1`;   // synced screens share the place and the beat, not one show
   if (await copyText(url)) toast('Link copied');
   else showLinkBox(url);
 }
@@ -788,7 +794,8 @@ function begin() {
   sound.start(scene.sound);       // inside the click, so the browser allows audio
   $('start').classList.add('is-gone');
   ui.classList.remove('is-hidden');
-  launch();
+  if (sync) schedule = { intervalMs: intervalMs(), nextAt: nextSlot(Date.now(), intervalMs()) };   // wait for the shared beat
+  else launch();
   wake();
   syncScreenLock();
   preloadVoice();

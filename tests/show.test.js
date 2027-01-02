@@ -202,3 +202,18 @@ test('adding the timeline did not change any cue (same show as before for a seed
   assert.equal(s.cues.length, buildShow(cfg, 42).cues.length);
   assert.equal(s.duration, s.timeline[s.timeline.length - 1].end + 4.5);
 });
+
+import { finaleOf } from '../js/show.js';
+
+test('finaleOf: only the finale, starting at 0, to the end of the show', () => {
+  for (const opts of [{}, { grand: true }]) {
+    const s = buildShow(cfg, 11, opts);
+    const act = s.timeline.find((a) => a.key === 'finale');
+    const f = finaleOf(s);
+    assert.equal(f.cues.length, s.cues.filter((c) => c.t >= act.start).length);
+    assert.ok(f.cues.length > 10);
+    assert.ok(f.cues.every((c) => c.t >= 0 && c.t <= f.duration));
+    assert.equal(f.duration, s.duration - act.start);
+    assert.equal(s.cues[0].t < act.start, true, 'the show itself is not changed');
+  }
+});

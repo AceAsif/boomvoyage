@@ -523,6 +523,15 @@ export function buildShow(cfg, seed, opts = {}) {
   return { seed, title: theme.name, themeId: slugify(theme.name), acts: names, timeline, cues, duration: t + 4.5 };
 }
 
+// The finale of a show on its own, for the slow-motion replay (R key): its
+// cues moved to start at 0, and how long it lasts.
+export function finaleOf(show) {
+  const finale = show.timeline.find((act) => act.key === 'finale');
+  if (!finale) return null;
+  const from = finale.start;
+  return { cues: show.cues.filter((c) => c.t >= from).map((c) => ({ ...c, t: c.t - from })), duration: show.duration - from };
+}
+
 // ---------- runner ----------
 
 // Hands out cues as time passes. `elapsed` comes from real timestamps, so if

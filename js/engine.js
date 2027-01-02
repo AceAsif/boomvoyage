@@ -93,6 +93,7 @@ export class Engine {
     // Makes the fireworks layer smaller if (and only if) this browser cannot
     // keep up with it at full size. See quality.js.
     this.governor = createGovernor();
+    this.timeScale = 1;
     this.fxScale = 1;
     this.frame = this.frame.bind(this);
   }
@@ -389,7 +390,7 @@ export class Engine {
       this.governor.frame(now - this.last, this.P.count > 150);
       if (this.governor.scale !== this.fxScale) this.setFxScale(this.governor.scale);
     }
-    const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000));
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000)) * this.timeScale;   // timeScale < 1: the slow-motion replay
     this.last = now;
     this.dt = dt;
     this.time += dt;

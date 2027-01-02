@@ -7,12 +7,13 @@ import { scenes, getScene } from './scenes/index.js';
 import { buildShow, createRunner, actAt } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
+import { skyGlow } from './skyglow.js';
 import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
 import { createLife } from './life.js';
 import { slideTo, toggleSound, toPercent, VOLUME_STEP } from './volume.js';
 import { drawPostcard, postcardCaption, postcardFileName, postcardRoute, postcardLayout, createMomentPicker } from './postcard.js';
-import { newYearState, newYearWindow, upcomingStop, showTimeNearMidnight, mayStartShow, isMidnightShow, midnightLabel, newYearTitle, formatLongCountdown } from './newyear.js';
+import { zoneTime, newYearState, newYearWindow, upcomingStop, showTimeNearMidnight, mayStartShow, isMidnightShow, midnightLabel, newYearTitle, formatLongCountdown } from './newyear.js';
 import { VOICE_DELAY, voiceFile, initialVoice, loadVoice, saveVoice, shouldLoadVoice } from './voice.js';
 import { createTeleport, shouldTeleport, teleportClip, menuClips, teleportWait } from './teleport.js';
 import { nextStop, stopLabel, sailCaption, initialVoyage, loadVoyage, saveVoyage, shouldPrepare, shouldSail, lifeRemaining, sailAt, sailLength } from './voyage.js';
@@ -273,7 +274,20 @@ function closeVolume() {
 
 // ---------- scenes ----------
 
+// Dawn and dusk (js/skyglow.js): a soft glow low in the sky when it is really
+// dusk or dawn in the city. `?clock=` moves it too, for testing.
+function renderSkyGlow() {
+  let glow = { kind: null, strength: 0 };
+  try {
+    if (scene.timeZone) { const t = zoneTime(scene.timeZone, Date.now() + clockOffset); glow = skyGlow(t.hour + t.minute / 60); }
+  } catch { /* no time zone data: no glow */ }
+  const el = $('skyGlow');
+  el.dataset.kind = glow.kind || '';
+  el.style.opacity = (glow.strength * 0.55).toFixed(3);
+}
+
 function renderScene() {
+  renderSkyGlow();
   $('sceneLabel').textContent = `${scene.name} · ${scene.country}`;
   $('startPlace').textContent = scene.tagline || `${scene.name}, ${scene.country}.`;
   const index = scenes.indexOf(scene) + 1;
@@ -867,6 +881,7 @@ $('startBtn').addEventListener('click', begin);
 // The clock text only needs a few updates per second. Browsers slow this
 // timer in background tabs, which is fine: every update reads Date.now().
 setInterval(() => { refreshNewYear(); alignWithMidnight(); checkSchedule(); updateClock(); }, 250);
+setInterval(renderSkyGlow, 60000);
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) sound.suspend(); else if (started) sound.resume();

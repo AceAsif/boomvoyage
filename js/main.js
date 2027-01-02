@@ -7,6 +7,7 @@ import { scenes, getScene } from './scenes/index.js';
 import { buildShow, createRunner, actAt } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
+import { weatherFor, weatherFrom, createRain, stepRain } from './weather.js';
 import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
 import { createLife } from './life.js';
@@ -212,6 +213,7 @@ engine.onTick = (now, dt) => {
   life.tick(dt, lifeRemaining(remaining, !!sailTarget(), reducedMotion), started && !current && !engine.busy);
   voyageTick(dt, remaining);
   if (snapWatch) snapWatch();
+  if (weather === 'rain') drawRain(dt);
   if (!current) { showAct(null); return; }
   const elapsed = (Date.now() - current.startedAt) / 1000;
   for (const cue of current.runner.due(elapsed)) engine.fire(cue);
@@ -273,7 +275,40 @@ function closeVolume() {
 
 // ---------- scenes ----------
 
+// ---------- weather ----------
+
+// Light rain or fog on some nights (js/weather.js): each place has its own
+// weather each day; ?weather= picks it by hand. Rain is drawn on its own thin
+// canvas over the scene; fog is a soft CSS band over the water. With reduce
+// motion there is no rain (fog only).
+const forcedWeather = weatherFrom(location.search);
+let weather = 'clear';
+const rainCanvas = $('rain');
+const rainPen = rainCanvas.getContext('2d');
+const rainDrops = createRain(140, Math.random);
+function renderWeather() {
+  weather = forcedWeather ?? weatherFor(new Date(), scene.id);
+  if (weather === 'rain' && reducedMotion) weather = 'fog';
+  document.body.dataset.weather = weather;
+  rainCanvas.hidden = weather !== 'rain';
+}
+function drawRain(dt) {
+  const w = innerWidth, h = innerHeight;
+  if (rainCanvas.width !== w || rainCanvas.height !== h) { rainCanvas.width = w; rainCanvas.height = h; }
+  stepRain(rainDrops, dt);
+  rainPen.clearRect(0, 0, w, h);
+  rainPen.strokeStyle = 'rgba(190, 205, 235, 0.28)';
+  rainPen.lineWidth = 1;
+  rainPen.beginPath();
+  for (const d of rainDrops) {
+    rainPen.moveTo(d.x * w, d.y * h);
+    rainPen.lineTo((d.x + d.len * 0.12) * w, (d.y - d.len) * h);
+  }
+  rainPen.stroke();
+}
+
 function renderScene() {
+  renderWeather();
   $('sceneLabel').textContent = `${scene.name} · ${scene.country}`;
   $('startPlace').textContent = scene.tagline || `${scene.name}, ${scene.country}.`;
   const index = scenes.indexOf(scene) + 1;

@@ -296,3 +296,29 @@ test('the default numbers fit the light the page measures', () => {
   assert.ok(watch(burst, { step: 0.2 }).stopped >= 1.2, 'it stops only when the burst has faded to half, well after its peak');
   assert.equal(watch(rocket, { step: 0.2 }).stopped, null, 'a rocket alone must not end the wait');
 });
+
+import { drawPostcard, frameFrom, POSTCARD_FRAMES } from '../js/postcard.js';
+import { fakeContext } from './helpers/fake-canvas.js';
+
+test('?frame= picks a postcard frame; anything else is the usual polaroid', () => {
+  assert.equal(frameFrom('?frame=stamp'), 'stamp');
+  assert.equal(frameFrom('?frame=PLAIN'), 'plain');
+  assert.equal(frameFrom('?frame=gold'), 'polaroid');
+  assert.equal(frameFrom(''), 'polaroid');
+});
+
+test('every frame style draws; plain is only the picture, stamp has holes round the edge', () => {
+  const made = [];
+  globalThis.document = { createElement: () => { const c = { width: 0, height: 0, ctx: fakeContext() }; c.getContext = () => c.ctx; made.push(c); return c; } };
+  try {
+    const source = { width: 1600, height: 900 };
+    const info = { name: 'Paris', country: 'France', showNo: 4, date: new Date(2027, 0, 2) };
+    const cards = Object.fromEntries(POSTCARD_FRAMES.map((f) => [f, drawPostcard(source, info, {}, {}, f)]));
+    assert.ok(cards.plain.width < cards.polaroid.width && cards.plain.height < cards.polaroid.height);
+    assert.equal(cards.stamp.width, cards.polaroid.width);
+    assert.ok((cards.stamp.ctx.calls.arc || 0) > 40, 'perforations');
+    assert.equal(cards.polaroid.ctx.calls.arc || 0, 0);
+  } finally {
+    delete globalThis.document;
+  }
+});

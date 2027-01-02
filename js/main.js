@@ -11,7 +11,7 @@ import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
 import { createLife } from './life.js';
 import { slideTo, toggleSound, toPercent, VOLUME_STEP } from './volume.js';
-import { drawPostcard, postcardCaption, postcardFileName, postcardRoute, postcardLayout, createMomentPicker } from './postcard.js';
+import { frameFrom, drawPostcard, postcardCaption, postcardFileName, postcardRoute, postcardLayout, createMomentPicker } from './postcard.js';
 import { newYearState, newYearWindow, upcomingStop, showTimeNearMidnight, mayStartShow, isMidnightShow, midnightLabel, newYearTitle, formatLongCountdown } from './newyear.js';
 import { VOICE_DELAY, voiceFile, initialVoice, loadVoice, saveVoice, shouldLoadVoice } from './voice.js';
 import { createTeleport, shouldTeleport, teleportClip, menuClips, teleportWait } from './teleport.js';
@@ -606,7 +606,7 @@ const postcardInfo = () => ({ id: scene.id, name: scene.name, country: scene.cou
 function makePostcard(source = canvas, view = postcardView(), info = postcardInfo()) {
   const css = getComputedStyle(document.documentElement);
   const fonts = { display: css.getPropertyValue('--display').trim(), text: css.getPropertyValue('--text').trim() };
-  return { card: drawPostcard(source, info, fonts, view), caption: postcardCaption(info), fileName: postcardFileName({ id: info.id, showNo: info.showNo }) };
+  return { card: drawPostcard(source, info, fonts, view, frameFrom(location.search)), caption: postcardCaption(info), fileName: postcardFileName({ id: info.id, showNo: info.showNo }) };
 }
 
 // How much firework light is in the part of the sky that goes on the card.

@@ -76,7 +76,8 @@ None.
 
 ## Nice to have
 
-- Nothing noted yet.
+- A rain sound; weather and the greeting on postcards.
+- Only known labels copied into a shared countdown link.
 
 ## Improvements needed (bugs, audit findings, tech debt)
 

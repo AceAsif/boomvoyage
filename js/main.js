@@ -17,7 +17,7 @@ import { VOICE_DELAY, voiceFile, initialVoice, loadVoice, saveVoice, shouldLoadV
 import { createTeleport, shouldTeleport, teleportClip, menuClips, teleportWait } from './teleport.js';
 import { nextStop, stopLabel, sailCaption, initialVoyage, loadVoyage, saveVoyage, shouldPrepare, shouldSail, lifeRemaining, sailAt, sailLength } from './voyage.js';
 import { HOLD_MS, RING_DELAY_MS, MAX_PRESSES, LIMITS, startPress, pressMove, pressTick, pressUp, createTrail, cometFor, tapShell, bigShell, createBucket, paceFor, hasRoom, createRandom } from './touch.js';
-import { createSchedule, isDue, restart, remainingMs, progress, formatCountdown } from './schedule.js';
+import { createSchedule, isDue, restart, remainingMs, progress, formatCountdown, nextHour, HOUR_MS } from './schedule.js';
 
 const SCENE_KEY = 'boomvoyage.scene';
 const IDLE_MS = 6000;
@@ -46,6 +46,8 @@ let scene = getScene(linkScene ?? stored(SCENE_KEY));
 let pendingShared = link.seed !== null && (!link.scene || linkScene)
   ? { seed: link.seed, theme: link.theme, grand: link.grand }
   : null;
+// ?hourly=1: a tiny show on the hour only, for a wall screen.
+const hourly = new URLSearchParams(location.search).get('hourly') === '1';
 let lastShow = null;     // what "Copy link" shares: { scene, seed, theme, grand }
 let ambient = link.ambient; // ambient (TV) mode: only the show on screen
 // Voyage mode: sail to the next city after each show (see js/voyage.js).
@@ -117,13 +119,14 @@ function startShow(now = Date.now(), { midnight = null } = {}) {
   const shared = pendingShared;
   pendingShared = null;
   const seed = shared ? shared.seed : (now ^ (showCount * 2654435761)) >>> 0;
-  const show = buildShow(scene.show, seed, { calm: reducedMotion, avoid: lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
+  // The hourly show is tiny: the opening, the place's own act and a short finale.
+  const show = buildShow(hourly ? { ...scene.show, movements: 0, finaleSeconds: 3 } : scene.show, seed, { calm: reducedMotion, avoid: lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
   lastTitle = show.title;
   lastShow = { scene: scene.id, seed: show.seed, theme: show.themeId, grand: !!midnight || !!shared?.grand };
   current = { runner: createRunner(show), startedAt: now };
   sound.hushLife();     // life sounds fade away as the show begins
   sound.hushVoice();    // and so does the station voice, if a show was started in the middle of a sail
-  schedule = restart(schedule ?? createSchedule(intervalMs(), now), now);
+  schedule = hourly ? { intervalMs: HOUR_MS, nextAt: nextHour(now) } : restart(schedule ?? createSchedule(intervalMs(), now), now);
   refreshNewYear();
   alignWithMidnight();
   announce(show.title, midnight);
@@ -788,7 +791,8 @@ function begin() {
   sound.start(scene.sound);       // inside the click, so the browser allows audio
   $('start').classList.add('is-gone');
   ui.classList.remove('is-hidden');
-  launch();
+  if (hourly) schedule = { intervalMs: HOUR_MS, nextAt: nextHour(Date.now()) };   // wait for the hour
+  else launch();
   wake();
   syncScreenLock();
   preloadVoice();

@@ -41,3 +41,11 @@ export function formatCountdown(ms) {
   const s = total % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
+
+// ?hourly=1: the top of the next hour on the viewer's own clock.
+export const HOUR_MS = 3600000;
+export function nextHour(now) {
+  const d = new Date(now);
+  d.setMinutes(60, 0, 0);   // 60 minutes rolls over into the next hour
+  return d.getTime();
+}

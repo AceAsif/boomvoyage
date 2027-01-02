@@ -144,14 +144,56 @@ const INK = '#1b1728';
 const GOLD = '#a06d24';      // the site's gold, darkened so it reads on paper
 const SOFT = 'rgba(27,23,40,0.62)';
 
+// Frame styles (?frame=): 'polaroid' the paper card with its caption band (the
+// first and usual one), 'stamp' the same card with a perforated edge like a
+// postage stamp, 'plain' only the picture with a small name in its corner.
+export const POSTCARD_FRAMES = ['polaroid', 'stamp', 'plain'];
+export function frameFrom(search = '') {
+  const f = (new URLSearchParams(search).get('frame') || '').trim().toLowerCase();
+  return POSTCARD_FRAMES.includes(f) ? f : 'polaroid';
+}
+
+// 'plain': just the picture, with "BoomVoyage · <place>" small in the corner.
+function drawPlain(source, L, info, display) {
+  const p = L.picture;
+  const card = document.createElement('canvas');
+  card.width = p.w;
+  card.height = p.h;
+  const x = card.getContext('2d');
+  x.imageSmoothingEnabled = true;
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(source, L.source.x, L.source.y, L.source.w, L.source.h, 0, 0, p.w, p.h);
+  const size = Math.max(12, Math.round(L.captionSize * 0.6));
+  x.font = `italic 400 ${size}px ${display}`;
+  x.textAlign = 'right';
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = 'rgba(255,240,220,0.8)';
+  x.fillText(`BoomVoyage · ${postcardCaption(info)}`, p.w - size, p.h - size);
+  return card;
+}
+
+// 'stamp': punch half-round holes all round the edge of the card.
+function perforate(x, w, h, r) {
+  x.save();
+  x.globalCompositeOperation = 'destination-out';
+  x.beginPath();
+  const along = (len, at) => { const n = Math.max(2, Math.round(len / (r * 3))); for (let i = 0; i <= n; i++) at((len * i) / n); };
+  along(w, (t) => { x.moveTo(t + r, 0); x.arc(t, 0, r, 0, Math.PI * 2); x.moveTo(t + r, h); x.arc(t, h, r, 0, Math.PI * 2); });
+  along(h, (t) => { x.moveTo(r, t); x.arc(0, t, r, 0, Math.PI * 2); x.moveTo(w + r, t); x.arc(w, t, r, 0, Math.PI * 2); });
+  x.fill();
+  x.restore();
+}
+
 // Draws the card and returns it as a new canvas.
 //   source = the canvas with the scene and fireworks (copied as it is now);
 //   info   = { name, country, showNo, date };
 //   fonts  = { display, text } font-family lists (the site's own);
 //   view   = { horizon, skylineTop } in canvas pixels (phone cards only).
-export function drawPostcard(source, info, fonts = {}, view = {}) {
+//   frame  = one of POSTCARD_FRAMES.
+export function drawPostcard(source, info, fonts = {}, view = {}, frame = 'polaroid') {
   const L = postcardLayout(source.width, source.height, POSTCARD_MAX_SIDE, view);
   const display = fonts.display || 'Georgia, serif';
+  if (frame === 'plain') return drawPlain(source, L, info, display);
   const text = fonts.text || 'system-ui, sans-serif';
   const card = document.createElement('canvas');
   card.width = L.width;
@@ -235,5 +277,6 @@ export function drawPostcard(source, info, fonts = {}, view = {}) {
     title(p.x + p.w, line1, 'right');
     if (detail) small(detail, p.x + p.w, line2, 'right');
   }
+  if (frame === 'stamp') perforate(x, L.width, L.height, Math.max(4, Math.round(L.border * 0.28)));
   return card;
 }

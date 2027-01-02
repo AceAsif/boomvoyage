@@ -126,6 +126,10 @@ example "Midnight in Tokyo in 1:59:59". When there is more than a day to
 go, the days are written out: "Midnight in Sydney Harbour in 1d 13:00:00". The cities come in the order their midnights really happen:
 Sydney, Tokyo, Hong Kong, Dubai, Paris, London, New York.
 
+- First comes Sydney's 9pm family show, three hours before its midnight:
+  the clock says "The family show in Sydney Harbour in 1:59:59", the page
+  goes to Sydney, and a big show plays with "The Family Show" on the
+  screen. Then the clock counts down to Sydney's midnight as before.
 - The ordinary shows go on every two minutes in between. The thin line
   under the clock still shows the way to the next one.
 - Ten seconds before a midnight the page goes to that city. At midnight the

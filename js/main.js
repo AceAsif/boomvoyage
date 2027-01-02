@@ -70,7 +70,7 @@ refreshNewYear();
 // The next city's midnight in the page's own (real) time, or null on an ordinary day.
 function nextMidnight() {
   const stop = upcomingStop(newYear, struckAt);
-  return stop ? { id: stop.id, name: stop.name, at: stop.at - clockOffset, year: newYear.year } : null;
+  return stop ? { id: stop.id, name: stop.name, at: stop.at - clockOffset, year: newYear.year, family: !!stop.family } : null;
 }
 // An ordinary show may not start in the last moments before a midnight.
 const heldForMidnight = (now = Date.now()) => { const n = nextMidnight(); return n && !mayStartShow(now, n.at) ? n : null; };
@@ -152,8 +152,8 @@ function announce(title, midnight = null) {
   const el = $('showTitle');
   el.textContent = '';
   const small = document.createElement('small');
-  small.textContent = midnight ? `Midnight in ${scene.name}` : `${scene.name} · Show No. ${showCount}`;
-  el.append(small, midnight ? newYearTitle(midnight.year) : title);
+  small.textContent = midnight ? (midnight.family ? `${scene.name} · 9pm` : `Midnight in ${scene.name}`) : `${scene.name} · Show No. ${showCount}`;
+  el.append(small, midnight ? newYearTitle(midnight.year, midnight.family) : title);
   el.classList.add('is-on');
   clearTimeout(titleTimer);
   titleTimer = setTimeout(() => el.classList.remove('is-on'), midnight ? 10000 : 5200);
@@ -201,7 +201,7 @@ function updateClock() {
   const toMidnight = n ? Math.max(0, n.at - now) : 0;
   $('countdown').textContent = n ? formatLongCountdown(toMidnight) : formatCountdown(left);
   $('countdown').classList.toggle('is-long', !!n && toMidnight >= 3600000);
-  $('clockLabel').textContent = n ? midnightLabel(n.name, !!current) : current ? 'Showing now · next in' : 'Next show in';
+  $('clockLabel').textContent = n ? midnightLabel(n.name, !!current, n.family) : current ? 'Showing now · next in' : 'Next show in';
 }
 
 // Called every frame. Show time comes from real timestamps, not frame counts.
@@ -384,7 +384,7 @@ function beginSail(target) {
   sail = { next, t: 0, swapped: false, midnight: !!target.midnight };
   sailedFor = schedule ? schedule.nextAt : 0;
   $('sailStop').textContent = target.midnight ? 'New Year\u2019s Eve' : stopLabel(sceneIds(), next.id);
-  $('sailTo').textContent = target.midnight ? `Midnight in ${next.name}` : sailCaption(next.name);
+  $('sailTo').textContent = target.midnight ? (target.midnight.family ? `The family show in ${next.name}` : `Midnight in ${next.name}`) : sailCaption(next.name);
   sound.life('travel', { now: true });
   if (!target.midnight) sayNextStop(next.id);   // the picture says "Sailing to ...": the voice says the same
 }

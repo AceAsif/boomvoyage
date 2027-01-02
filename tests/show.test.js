@@ -202,3 +202,16 @@ test('adding the timeline did not change any cue (same show as before for a seed
   assert.equal(s.cues.length, buildShow(cfg, 42).cues.length);
   assert.equal(s.duration, s.timeline[s.timeline.length - 1].end + 4.5);
 });
+
+import { cheerAt } from '../js/show.js';
+
+test('the crowd cheers after the last shell is sent up, before the show ends', () => {
+  for (const opts of [{}, { grand: true }, { calm: true }]) {
+    for (let seed = 1; seed <= 5; seed++) {
+      const s = buildShow(cfg, seed, opts);
+      const lastShell = Math.max(...s.cues.filter((c) => c.kind === 'shell').map((c) => c.t));
+      assert.ok(cheerAt(s) > lastShell, `${cheerAt(s)} after ${lastShell}`);
+      assert.ok(cheerAt(s) < s.duration);
+    }
+  }
+});

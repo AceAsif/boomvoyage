@@ -321,6 +321,38 @@ export class Sound {
   }
 
   // The waterfall: a long bright hiss with fine crackle inside it.
+  // A far crowd cheering after the last shell: two bands of noise (the
+  // "ahh" and the brighter shouts) that swell, flutter like many voices, and fade.
+  cheer() {
+    if (!this.live) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.08, t + 0.9);
+    g.gain.setValueAtTime(0.08, t + 2.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 6);
+    const flutter = ctx.createOscillator();     // many voices, not one hiss
+    const depth = ctx.createGain();
+    flutter.frequency.value = 5.5;
+    depth.gain.value = 0.025;
+    flutter.connect(depth).connect(g.gain);
+    const out = this.voice(0, true);
+    for (const [freq, q, level] of [[700, 0.9, 1], [2300, 1.4, 0.45]]) {
+      const n = this.noise();
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = freq;
+      bp.Q.value = q;
+      const lv = ctx.createGain();
+      lv.gain.value = level;
+      n.connect(bp).connect(lv).connect(g);
+      n.stop(t + 6.2);
+    }
+    g.connect(out);
+    flutter.start(t);
+    flutter.stop(t + 6.2);
+  }
+
   waterfall({ pan = 0, dur = 8 } = {}) {
     if (!this.live) return;
     const ctx = this.ctx, t = ctx.currentTime;

@@ -7,6 +7,7 @@ import { scenes, getScene } from './scenes/index.js';
 import { buildShow, createRunner, actAt } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
+import { parseCountdown, countdownText } from './countdown.js';
 import { createScreenLock } from './wakelock.js';
 import { createFrameStats, formatStats } from './stats.js';
 import { createLife } from './life.js';
@@ -46,6 +47,7 @@ let scene = getScene(linkScene ?? stored(SCENE_KEY));
 let pendingShared = link.seed !== null && (!link.scene || linkScene)
   ? { seed: link.seed, theme: link.theme, grand: link.grand }
   : null;
+const countdownTo = parseCountdown(location.search);   // ?countdown=2027-06-01&label=birthday
 let lastShow = null;     // what "Copy link" shares: { scene, seed, theme, grand }
 let ambient = link.ambient; // ambient (TV) mode: only the show on screen
 // Voyage mode: sail to the next city after each show (see js/voyage.js).
@@ -199,6 +201,11 @@ function updateClock() {
   // The thin line under it still shows the way to the next show.
   const n = nextMidnight();
   const toMidnight = n ? Math.max(0, n.at - now) : 0;
+  if (countdownTo) {
+    const line = countdownText(countdownTo, now) ?? '';
+    $('dateCountdown').textContent = line;
+    $('dateCountdown').hidden = !line;
+  }
   $('countdown').textContent = n ? formatLongCountdown(toMidnight) : formatCountdown(left);
   $('countdown').classList.toggle('is-long', !!n && toMidnight >= 3600000);
   $('clockLabel').textContent = n ? midnightLabel(n.name, !!current) : current ? 'Showing now · next in' : 'Next show in';
@@ -585,7 +592,9 @@ function closeLinkBox() {
 }
 
 async function shareLink() {
-  const url = buildShareLink(location.href, lastShow ?? { scene: scene.id });   // before the first show: just the place
+  let url = buildShareLink(location.href, lastShow ?? { scene: scene.id });   // before the first show: just the place
+  const cdParams = new URLSearchParams(location.search);
+  if (countdownTo) url += `&countdown=${encodeURIComponent(cdParams.get('countdown').trim())}${cdParams.get('label') ? `&label=${encodeURIComponent(cdParams.get('label').trim())}` : ''}`;   // the countdown travels with the link
   if (await copyText(url)) toast('Link copied');
   else showLinkBox(url);
 }

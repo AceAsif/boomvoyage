@@ -96,3 +96,13 @@ test('it never goes back up', () => {
   run(g, 6.9, 60);
   assert.equal(g.level, low);
 });
+
+import { sparkQuality, SPARK_SHARE } from '../js/quality.js';
+
+test('each lower quality step has fewer sparks; a fast browser keeps them all', () => {
+  assert.equal(sparkQuality(1, 0), 1);
+  assert.ok(sparkQuality(1, 1) < 1 && sparkQuality(1, 2) < sparkQuality(1, 1));
+  assert.equal(sparkQuality(0.65, 2), 0.65 * SPARK_SHARE[2]);      // a small screen gets both cuts
+  assert.equal(sparkQuality(1, 9), sparkQuality(1, 2));             // never below the last step
+  assert.equal(sparkQuality(1, -1), 1);
+});

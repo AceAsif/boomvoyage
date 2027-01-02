@@ -239,7 +239,9 @@ the last ten seconds:
 - **slow**: 95% of the frames are faster than this. This is what you feel as lag.
 - **worst**: the slowest single frame.
 - the number of sparks, the canvas size, the screen's pixel ratio, and the
-  size and quality step of the fireworks layer.
+  size and quality step of the fireworks layer. On the lower quality steps
+  each burst also has fewer sparks (80%, then 65%), so a slow phone has
+  less to draw; a fast browser never loses any.
 
 If a browser feels slow, these numbers (best read during the finale) say how slow.
 

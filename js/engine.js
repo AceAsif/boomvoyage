@@ -3,7 +3,7 @@
 // the scene config passed to setScene().
 
 import { Particles } from './particles.js';
-import { createGovernor } from './quality.js';
+import { createGovernor, sparkQuality } from './quality.js';
 import { drawLife, drawLandWithLife } from './life.js';
 
 const NO_LIFE = [];
@@ -158,7 +158,8 @@ export class Engine {
     this.view = view;
     this.U = view.U;
     this.G = 0.085 * this.U;
-    this.q = this.calm ? 0.45 : view.small ? 0.65 : 1;
+    this.baseQ = this.calm ? 0.45 : view.small ? 0.65 : 1;
+    this.q = sparkQuality(this.baseQ, this.governor ? this.governor.level : 0);
     this.P.max = this.calm ? 500 : view.small ? 1000 : 1800;
     this.P.scale = Math.max(0.75, Math.min(1.4, this.U / 1000));
   }
@@ -387,7 +388,7 @@ export class Engine {
     if (this.stats) this.stats.push(now - this.last);
     if (this.governor) {
       this.governor.frame(now - this.last, this.P.count > 150);
-      if (this.governor.scale !== this.fxScale) this.setFxScale(this.governor.scale);
+      if (this.governor.scale !== this.fxScale) { this.setFxScale(this.governor.scale); this.q = sparkQuality(this.baseQ, this.governor.level); }
     }
     const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000));
     this.last = now;

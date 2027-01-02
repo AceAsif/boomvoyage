@@ -482,6 +482,7 @@ function setScene(id) {
   lastShow = null;
   pendingShared = null;
   schedule = null;
+  stopReplay();   // the replay belongs to the city it was played in
   engine.setScene(scene);
   sound.hushLife();
   sound.setScene(scene.sound);

@@ -390,11 +390,12 @@ export class Engine {
       this.governor.frame(now - this.last, this.P.count > 150);
       if (this.governor.scale !== this.fxScale) this.setFxScale(this.governor.scale);
     }
-    const dt = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000)) * this.timeScale;   // timeScale < 1: the slow-motion replay
+    const real = Math.min(0.05, Math.max(0.001, (now - this.last) / 1000));
+    const dt = real * this.timeScale;   // timeScale < 1: the slow-motion replay slows the sparks only
     this.last = now;
     this.dt = dt;
     this.time += dt;
-    if (this.onTick) this.onTick(now, dt);
+    if (this.onTick) this.onTick(now, real);   // life, sails and the clock keep real time
     this.update(dt);
     this.render();
     requestAnimationFrame(this.frame);

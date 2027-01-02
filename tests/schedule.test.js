@@ -96,3 +96,12 @@ test('formatCountdown shows m:ss and rounds up to the next second', () => {
   assert.equal(formatCountdown(-500), '0:00');
   assert.equal(formatCountdown(600_000), '10:00');
 });
+
+import { nextHour } from '../js/schedule.js';
+
+test('hourly: the next show is at the top of the next local hour', () => {
+  const at = (h, m, s) => new Date(2027, 0, 2, h, m, s).getTime();
+  assert.equal(nextHour(at(10, 15, 30)), at(11, 0, 0));
+  assert.equal(nextHour(at(10, 0, 0)), at(11, 0, 0));
+  assert.equal(nextHour(at(23, 59, 59)), new Date(2027, 0, 3, 0, 0, 0).getTime());
+});

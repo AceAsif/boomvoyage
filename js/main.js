@@ -4,7 +4,7 @@
 
 import { Engine } from './engine.js';
 import { scenes, getScene } from './scenes/index.js';
-import { buildShow, createRunner, actAt } from './show.js';
+import { buildShow, createRunner, actAt, finaleOf } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
 import { createScreenLock } from './wakelock.js';
@@ -46,7 +46,22 @@ let scene = getScene(linkScene ?? stored(SCENE_KEY));
 let pendingShared = link.seed !== null && (!link.scene || linkScene)
   ? { seed: link.seed, theme: link.theme, grand: link.grand }
   : null;
-let lastShow = null;     // what "Copy link" shares: { scene, seed, theme, grand }
+let lastShow = null;
+// The R key: the last show's finale again, at half speed (js/show.js finaleOf).
+const REPLAY_SPEED = 0.5;
+let lastBuilt = null;    // the last show that played
+let replay = null;       // a replay under way: { runner, startedAt }
+function startReplay() {
+  const finale = lastBuilt && finaleOf(lastBuilt);
+  if (!started || current || !finale) { toast(current ? 'The replay is for after the show' : 'No finale to replay yet'); return; }
+  replay = { runner: createRunner(finale), startedAt: Date.now() };
+  engine.timeScale = REPLAY_SPEED;
+  toast('Finale replay · half speed');
+}
+function stopReplay() {
+  replay = null;
+  engine.timeScale = 1;
+}     // what "Copy link" shares: { scene, seed, theme, grand }
 let ambient = link.ambient; // ambient (TV) mode: only the show on screen
 // Voyage mode: sail to the next city after each show (see js/voyage.js).
 let voyage = initialVoyage(link.voyage, (() => { try { return loadVoyage(localStorage); } catch { return null; } })());
@@ -119,6 +134,8 @@ function startShow(now = Date.now(), { midnight = null } = {}) {
   const seed = shared ? shared.seed : (now ^ (showCount * 2654435761)) >>> 0;
   const show = buildShow(scene.show, seed, { calm: reducedMotion, avoid: lastTitle, theme: shared?.theme, grand: !!midnight || !!shared?.grand });
   lastTitle = show.title;
+  lastBuilt = show;
+  stopReplay();
   lastShow = { scene: scene.id, seed: show.seed, theme: show.themeId, grand: !!midnight || !!shared?.grand };
   current = { runner: createRunner(show), startedAt: now };
   sound.hushLife();     // life sounds fade away as the show begins
@@ -212,6 +229,11 @@ engine.onTick = (now, dt) => {
   life.tick(dt, lifeRemaining(remaining, !!sailTarget(), reducedMotion), started && !current && !engine.busy);
   voyageTick(dt, remaining);
   if (snapWatch) snapWatch();
+  if (replay) {
+    const at = ((Date.now() - replay.startedAt) / 1000) * REPLAY_SPEED;
+    for (const cue of replay.runner.due(at)) engine.fire(cue);
+    if (replay.runner.finished(at)) stopReplay();
+  }
   if (!current) { showAct(null); return; }
   const elapsed = (Date.now() - current.startedAt) / 1000;
   for (const cue of current.runner.due(elapsed)) engine.fire(cue);
@@ -547,7 +569,7 @@ function toast(text, ms = 2400) {
 }
 
 // Shown by the ? key. Keep in step with the keydown handler below and the README "Keys:" line.
-const KEY_HELP = 'Keys: Space show · M mute · P postcard · V voyage · F fullscreen · A ambient · Esc back · ? this help';
+const KEY_HELP = 'Keys: Space show · M mute · P postcard · R replay finale · V voyage · F fullscreen · A ambient · Esc back · ? this help';
 
 async function copyText(text) {
   try {
@@ -1046,6 +1068,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (key === 'm') toggleMute();
   else if (key === 'f') toggleFullscreen();
+  else if (key === 'r') startReplay();
   else if (key === 'p' && !ambient) savePostcard();
   else if (key === 'v') setVoyage(!voyage);
   else if (key === 'a') setAmbient(!ambient, { hint: true });

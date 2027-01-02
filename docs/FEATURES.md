@@ -15,12 +15,15 @@ the build tracker and the audits. Plan item numbers refer to the January 2027 fe
 | #18 | Audit fixes: voice switch, held Space, same-city sail, grand midnight links, early Copy link | - | 2026-12-25 |
 | #19 | Show all keys when ? is pressed | 14 | 2027-01-01 |
 
-## Built, PR open (0)
+## Built, PR open (1)
 
-None.
+Built and tested, waiting for review. Nothing here is merged.
 
+| PR | Feature | Plan item | Opened |
+|---|---|---|---|
+| #38 | Countdown to a date with preset labels (?countdown=) | 27 | 2027-01-02 |
 
-## Remaining planned (49)
+## Remaining planned (48)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -49,7 +52,6 @@ None.
 | 24 | Istanbul scene | The Bosphorus | M | - |
 | 25 | Weather | Light rain or fog on some nights | S | - |
 | 26 | Crowd cheer | Cheers at the finale | S | - |
-| 27 | Countdown to a date | `?countdown=2027-06-01` with preset labels only | S | No free text (abuse) |
 | 28 | Finale replay | Slow-motion replay of the last finale | S | - |
 | 29 | Shell guide | A page naming each firework type, with a demo | S | - |
 | 30 | My stats | Shows watched per city (this browser) | S | - |

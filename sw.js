@@ -64,7 +64,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(req)
       .then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+        // Kept without its ?query, so shared links (?seed=...) do not fill the store with copies.
+        if (res.ok) { const copy = res.clone(); const key = new URL(req.url); key.search = ''; caches.open(CACHE).then((c) => c.put(key.href, copy)); }
         return res;
       })
       // Offline: the kept copy. A link such as ?scene=paris uses the kept page.

@@ -15,12 +15,15 @@ the build tracker and the audits. Plan item numbers refer to the January 2027 fe
 | #18 | Audit fixes: voice switch, held Space, same-city sail, grand midnight links, early Copy link | - | 2026-12-25 |
 | #19 | Show all keys when ? is pressed | 14 | 2027-01-01 |
 
-## Built, PR open (0)
+## Built, PR open (1)
 
-None.
+Built and tested, waiting for review. Nothing here is merged.
 
+| PR | Feature | Plan item | Opened |
+|---|---|---|---|
+| #39 | Hourly chime: a tiny show on the hour (?hourly=1) | 20 | 2027-01-02 |
 
-## Remaining planned (49)
+## Remaining planned (48)
 
 | Item | Feature | What it does | Size | Risk or note |
 |---|---|---|---|---|
@@ -42,7 +45,6 @@ None.
 | 17 | Generative music bed | A soft music loop made in code (no audio files) | M | Taste. Can be switched off |
 | 18 | Postcard frame styles | 3 frame styles for postcards (polaroid, stamp, plain) | S | - |
 | 19 | City facts | One short fact about the place during the quiet minute | S | Facts must be checked by hand |
-| 20 | Hourly chime mode | A tiny show on the hour (for a wall screen) | S | - |
 | 21 | Family show | Sydney's 9pm family show on New Year's Eve | S | - |
 | 22 | Kuala Lumpur scene | Petronas Towers | M | - |
 | 23 | Cape Town scene | Table Mountain | M | - |

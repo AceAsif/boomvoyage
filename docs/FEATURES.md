@@ -76,7 +76,8 @@ None.
 
 ## Nice to have
 
-- Nothing noted yet.
+- When copying the embed code fails, the fallback box still says "Copy this link to share the show".
+- Aim gamepad shells with the stick; try with a real controller.
 
 ## Improvements needed (bugs, audit findings, tech debt)
 

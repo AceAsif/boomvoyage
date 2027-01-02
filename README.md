@@ -278,7 +278,9 @@ already has one.
 - **Computer (Chrome or Edge):** click the install icon at the right end of
   the address bar.
 
-It still needs the internet: it is the same website, opened from an icon.
+It works without the internet too: after the first visit every file is kept
+on the device, and the app opens and plays fully offline (the station
+voice as well). While online it always loads the newest version first.
 
 ## Run it
 
@@ -340,7 +342,7 @@ There are 333 tests in `tests/`:
   Twitter tags, a full picture address that points at a real file of
   1200x630 under 300 KB, a valid manifest with relative `start_url` and
   `scope`, every icon present in the size it says, the iPhone tags, all
-  paths relative, and no service worker.
+  paths relative, and a network-first service worker that lists every file.
 - `lifesound.test.js` — the quiet life sounds: each starts and ends silent,
   only fades (no jumps), every tone and noise is stopped, never more than two
   at once, the horn is loud and high enough to hear, and every city has one.
@@ -822,11 +824,11 @@ changing the place feels like travelling and not like changing a wallpaper.
   life at all, in all four places. They never run during a show, so the
   fireworks are as fast as before: old and new code measured back to back
   gave the same numbers in Firefox and in Chrome.
-- **No service worker.** Browsers no longer need one to offer "Install",
-  so there is none. That means nothing is stored on the phone that could
-  show an old version: every visit loads the site fresh, and a new deploy
-  is seen at once. The price is that the app does not open without the
-  internet, which is fine for a site this small.
+- **A network-first service worker** (`sw.js`) makes the app work offline.
+  While online, every file is asked from the internet first, so a new
+  deploy is still seen at once and no old version is ever shown. Each file
+  is also kept on the device; with no internet the kept copy is used. The
+  list of files is in `sw.js`; the tests fail if a file is missing from it.
 - **Every path is relative.** The site lives in a sub-folder
   (`/boomvoyage/`), so the manifest uses `./` for its start page and scope
   and the icons are named without a leading slash. Only the link preview

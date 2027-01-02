@@ -862,6 +862,9 @@ if (!fsRequest) $('fsBtn').hidden = true;
 engine.setScene(scene);
 engine.start();
 
+// Offline support for the installed app (sw.js: network first, so a new deploy is still seen at once).
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* file:// or a private window */ });
+
 $('startBtn').addEventListener('click', begin);
 
 // The clock text only needs a few updates per second. Browsers slow this

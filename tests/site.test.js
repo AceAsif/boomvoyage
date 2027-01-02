@@ -146,9 +146,16 @@ test('index.html has the iPhone home-screen tags and a 180x180 touch icon', () =
   assert.match(html, /viewport-fit=cover/, 'needed so the page reaches under the iPhone status bar');
 });
 
-test('there is no service worker (nothing can serve an old version after a deploy)', () => {
-  const sources = [html, ...fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8'))];
-  for (const text of sources) assert.ok(!/serviceWorker\s*\.\s*register/.test(text), 'a service worker is registered');
+test('the service worker is network first (a deploy is seen at once online) and keeps every file the site needs', () => {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  assert.match(fs.readFileSync(path.join(ROOT, 'js', 'main.js'), 'utf8'), /serviceWorker\.register\('sw\.js'\)/);
+  assert.match(sw, /fetch\(req\)\s*\.then/, 'the network is asked first');
+  assert.match(sw, /\.catch\(\(\) => caches\.match\(req/, 'the kept copy only when the network fails');
+  const listed = [...sw.matchAll(/^  '([^']+)',$/gm)].map((m) => m[1]).sort();
+  const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+    .flatMap((d) => (d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]));
+  const needed = ['./', 'index.html', 'manifest.webmanifest', 'css/style.css', ...walk('js'), ...walk('icons'), ...walk('audio')].sort();
+  assert.deepEqual(listed, needed);
 });
 
 test('the support link: one address and one label in the code, a new tab, no tracking', () => {

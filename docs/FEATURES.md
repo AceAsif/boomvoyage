@@ -78,11 +78,14 @@ Built and tested, waiting for review. Nothing here is merged.
 
 ## Nice to have
 
-- Nothing noted yet.
+- Before the family show, the "is near" message still says "Midnight in Sydney Harbour is near".
+- Stop the finale replay when a voyage sail arrives in a new city.
 
 ## Improvements needed (bugs, audit findings, tech debt)
 
-- Nothing open from the audits.
+- `tests/teleport.test.js` fails on a Windows CRLF checkout of `js/main.js` (it looks for "
+}
+"); make it line-ending proof.
 
 ---
 Keep this file up to date: each feature PR also updates its line here.

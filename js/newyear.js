@@ -83,6 +83,15 @@ export function midnights(cities, year) {
   return list;
 }
 
+// Sydney's 9pm family show on New Year's Eve: one more stop, three hours
+// before Sydney's midnight, marked `family`. It plays like a midnight show.
+export const FAMILY_CITY = 'sydney';
+export function withFamilyShow(stops) {
+  const city = stops.find((s) => s.id === FAMILY_CITY);
+  if (!city) return stops;
+  return [{ id: city.id, name: city.name, at: city.at - 3 * 3600000, family: true }, ...stops].sort((a, b) => a.at - b.at);
+}
+
 // The mode turns on when this day of December begins on the visitor's own
 // calendar: at 00:00 on 30 December.
 export const START_DAY = 30;
@@ -101,7 +110,7 @@ export function newYearState(now, cities, zone = visitorZone()) {
   if (here.month === 12 && here.day >= START_DAY) year = here.year + 1;   // 30 or 31 December here
   else if (here.month === 1 && here.day === 1) year = here.year;        // already past midnight here: other cities may still be waiting
   else return { active: false };
-  const stops = midnights(cities, year);
+  const stops = withFamilyShow(midnights(cities, year));
   if (!stops.length) return { active: false };
   const next = stops.find((s) => now < s.at + MIDNIGHT_GRACE * 1000) || null;
   // On 1 January the mode only goes on while a city is still waiting.
@@ -166,12 +175,13 @@ export function isMidnightShow(now, nextAt, next) {
   return !!next && nextAt === next.at && now >= next.at && now < next.at + MIDNIGHT_GRACE * 1000;
 }
 
-export function midnightLabel(name, showing = false) {
-  return showing ? `Showing now · midnight in ${name} in` : `Midnight in ${name} in`;
+export function midnightLabel(name, showing = false, family = false) {
+  const what = family ? `the family show in ${name}` : `midnight in ${name}`;
+  return showing ? `Showing now · ${what} in` : `${what[0].toUpperCase()}${what.slice(1)} in`;
 }
 
-export function newYearTitle(year) {
-  return `Happy New Year ${year}`;
+export function newYearTitle(year, family = false) {
+  return family ? 'The Family Show' : `Happy New Year ${year}`;
 }
 
 // 4985000 -> "1:23:05", 125000 -> "2:05", 900 -> "0:01". Hours only when

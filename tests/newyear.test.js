@@ -272,11 +272,14 @@ test('on 30 December the countdown to Sydney is more than a day long, and is wri
   // The first moment of the mode for a visitor in London: 37 hours before Sydney's midnight.
   const now = utc('2026-12-30T00:00:00Z');
   const state = newYearState(now, CITIES, 'Europe/London');
-  assert.equal(state.next.at - now, 37 * HOUR);
-  assert.equal(formatLongCountdown(state.next.at - now), '1d 13:00:00');
+  // The first stop is now Sydney's 9pm family show, three hours before its midnight.
+  assert.equal(state.next.family, true);
+  assert.equal(state.next.at - now, 34 * HOUR);
+  assert.equal(formatLongCountdown(state.next.at - now), '1d 10:00:00');
+  assert.equal(state.stops.find((s) => s.id === 'sydney' && !s.family).at - now, 37 * HOUR);
   // The longest wait there can be: a visitor far in the east (their 30 December begins early).
   const early = newYearWindow(utc('2026-12-20T00:00:00Z'), CITIES, 'Pacific/Kiritimati').start;
-  assert.equal(formatLongCountdown(newYearState(early, CITIES, 'Pacific/Kiritimati').next.at - early), '2d 03:00:00');
+  assert.equal(formatLongCountdown(newYearState(early, CITIES, 'Pacific/Kiritimati').next.at - early), '2d 00:00:00');
   // 31 December is as before.
   assert.equal(formatLongCountdown(newYearState(utc('2026-12-31T12:00:00Z'), CITIES, 'Europe/London').next.at - utc('2026-12-31T12:00:00Z')), '1:00:00');
 });
@@ -313,4 +316,26 @@ test('the countdown over 24 hours shows days, and under 24 hours is as before', 
     assert.match(text, /^(\d+d \d\d:\d\d:\d\d|\d{1,2}:\d\d:\d\d)$/);
     last = text;
   }
+});
+
+import { withFamilyShow } from '../js/newyear.js';
+
+test("Sydney's 9pm family show: one more stop, three hours before its midnight, then the midnights as before", () => {
+  const state = newYearState(utc('2026-12-31T09:00:00Z'), CITIES, 'Europe/London');
+  assert.equal(state.next.id, 'sydney');
+  assert.equal(state.next.family, true);
+  assert.equal(state.next.at, utc('2026-12-31T10:00:00Z'));   // 21:00 in Sydney (summer time, +11)
+  assert.deepEqual(state.stops.filter((s) => !s.family), midnights(CITIES, 2027));
+  // After the family show the countdown goes to Sydney's midnight.
+  const later = newYearState(utc('2026-12-31T10:05:00Z'), CITIES, 'Europe/London');
+  assert.equal(later.next.family, undefined);
+  assert.equal(later.next.at, utc('2026-12-31T13:00:00Z'));
+});
+
+test('the family show words', () => {
+  assert.equal(midnightLabel('Sydney Harbour', false, true), 'The family show in Sydney Harbour in');
+  assert.equal(midnightLabel('Sydney Harbour', true, true), 'Showing now · the family show in Sydney Harbour in');
+  assert.equal(midnightLabel('Tokyo'), 'Midnight in Tokyo in');
+  assert.equal(newYearTitle(2027, true), 'The Family Show');
+  assert.deepEqual(withFamilyShow([{ id: 'tokyo', name: 'Tokyo', at: 5 }]), [{ id: 'tokyo', name: 'Tokyo', at: 5 }]);
 });

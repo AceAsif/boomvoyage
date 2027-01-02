@@ -94,6 +94,11 @@ button:focus-visible {
 body.ambient .hold-ring { display: none; }
 
 /* Soft cinema vignette so the eye stays in the middle of the sky. */
+/* Dawn and dusk: a soft band of colour low in the sky (opacity set by main.js). */
+.sky-glow { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 3s linear; }
+.sky-glow[data-kind="dusk"] { background: linear-gradient(to bottom, transparent 30%, rgba(255, 120, 70, 0.35) 62%, rgba(255, 150, 90, 0.2) 72%, transparent 76%); }
+.sky-glow[data-kind="dawn"] { background: linear-gradient(to bottom, transparent 30%, rgba(120, 150, 230, 0.3) 55%, rgba(255, 190, 150, 0.35) 70%, transparent 76%); }
+
 .vignette {
   position: fixed;
   inset: 0;

@@ -767,6 +767,9 @@ changing the place feels like travelling and not like changing a wallpaper.
   the same frame as the burst.
 - **Restraint.** Only some rockets whistle. At most three booms can start in
   the same tenth of a second, so the finale is strong but not distorted.
+- **The crowd.** When the last shell of the finale has opened, a far crowd
+  cheers for a few seconds: two bands of noise that swell, flutter like
+  many voices and fade. Made in code, like every other sound.
 - **Night ambience.** Soft water that rises and falls, a little moving air,
   and a far-away buoy bell now and then. It is quiet on purpose: it makes the
   two minutes of waiting feel like part of the place.

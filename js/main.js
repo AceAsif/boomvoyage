@@ -4,7 +4,7 @@
 
 import { Engine } from './engine.js';
 import { scenes, getScene } from './scenes/index.js';
-import { buildShow, createRunner, actAt } from './show.js';
+import { buildShow, createRunner, actAt, cheerAt } from './show.js';
 import { Sound, LIFE_SOUNDS } from './audio.js';
 import { parseLink, buildShareLink } from './link.js';
 import { createScreenLock } from './wakelock.js';
@@ -217,6 +217,7 @@ engine.onTick = (now, dt) => {
   for (const cue of current.runner.due(elapsed)) engine.fire(cue);
   const show = current.runner.show;
   showAct(actAt(show, elapsed), show.timeline.length);
+  if (!current.cheered && elapsed >= cheerAt(show)) { current.cheered = true; sound.cheer(); }   // the crowd at the end
   if (current.runner.finished(elapsed)) { current = null; updateClock(); }
 };
 

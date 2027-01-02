@@ -523,6 +523,12 @@ export function buildShow(cfg, seed, opts = {}) {
   return { seed, title: theme.name, themeId: slugify(theme.name), acts: names, timeline, cues, duration: t + 4.5 };
 }
 
+// When the crowd cheers: just after the last shell of the finale has opened.
+export function cheerAt(show) {
+  const finale = show.timeline.find((act) => act.key === 'finale');
+  return finale ? finale.end - 0.4 : show.duration;
+}
+
 // ---------- runner ----------
 
 // Hands out cues as time passes. `elapsed` comes from real timestamps, so if

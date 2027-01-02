@@ -48,3 +48,11 @@ export function createGovernor({
     },
   };
 }
+
+// Fewer sparks on the lower quality steps, too: each burst gets this share of
+// its usual sparks (level 0 = all of them). A slow phone then has less to move
+// and draw, not only a smaller layer. The governor never steps back up.
+export const SPARK_SHARE = [1, 0.8, 0.65];
+export function sparkQuality(base, level) {
+  return base * SPARK_SHARE[Math.max(0, Math.min(SPARK_SHARE.length - 1, level | 0))];
+}
